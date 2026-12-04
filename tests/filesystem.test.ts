@@ -9,6 +9,7 @@ import {
   copyDirectory,
   replaceInFile,
   replaceInDirectory,
+  renameGitignore,
 } from "../src/utils/filesystem.js";
 
 test("directoryExists detects a directory", async () => {
@@ -132,4 +133,39 @@ test("replaceInDirectory replaces text in nested files", async () => {
     recursive: true,
     force: true,
   });
+});
+test("renameGitignore renames gitignore to .gitignore", async () => {
+  const tempDirectory = await fs.mkdtemp(
+    path.join(os.tmpdir(), "backend-cli-")
+  );
+
+  await fs.writeFile(
+    path.join(tempDirectory, "gitignore"),
+    "node_modules/"
+  );
+
+  await renameGitignore(tempDirectory);
+
+  const content = await fs.readFile(
+    path.join(tempDirectory, ".gitignore"),
+    "utf8"
+  );
+
+  assert.strictEqual(content, "node_modules/");
+  assert.strictEqual(
+    await fs.stat(path.join(tempDirectory, "gitignore")).catch(() => null),
+    null
+  );
+
+  await fs.rm(tempDirectory, { recursive: true, force: true });
+});
+
+test("renameGitignore does nothing when there is no gitignore", async () => {
+  const tempDirectory = await fs.mkdtemp(
+    path.join(os.tmpdir(), "backend-cli-")
+  );
+
+  await renameGitignore(tempDirectory); // should not throw
+
+  await fs.rm(tempDirectory, { recursive: true, force: true });
 });

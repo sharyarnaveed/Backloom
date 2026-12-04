@@ -61,3 +61,19 @@ export async function replaceInDirectory(
     }
   }
 }
+
+export async function renameGitignore(
+  projectPath: string
+): Promise<void> {
+  const source = path.join(projectPath, "gitignore");
+  const destination = path.join(projectPath, ".gitignore");
+
+  try {
+    await fs.rename(source, destination);
+  } catch (error) {
+    // Template has no gitignore: nothing to do
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+      throw error;
+    }
+  }
+}
