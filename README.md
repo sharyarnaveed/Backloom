@@ -197,58 +197,130 @@ npm run build
 
 ## Roadmap
 
+Checked items are already done, based on the v0.2.0 codebase. Unchecked items are planned.
+
 ### Core CLI
 
 - [x] Initial project setup
-- [x] CLI entry point (`create-backend`)
-- [x] Command handling (`init`, `--help`, `--version`)
-- [x] Interactive prompts
-- [x] Input validation
-- [x] Project initialization command
+- [x] CLI entry point (`backloom`)
+- [x] Command handling (`init`, `--help` / `-h`, `--version` / `-v`)
+- [x] Interactive prompts (project name, framework, language, database, ORM)
+- [x] Project name validation (npm naming rules)
+- [x] Positional project name (`backloom init my-api`)
+- [x] `--framework`, `--language`, `--database`, `--orm` flags (with `--flag=value` syntax)
+- [x] Unknown option / missing flag value detection
+- [x] Prevent overwriting an existing directory
+- [x] Custom `CLIError` with user-friendly messages
+- [ ] Show all flags and examples in `--help` (currently only lists `init`)
+- [ ] `--yes` / `-y` to skip prompts and use defaults
+- [ ] `--skip-install` / `--no-install` flag
+- [ ] `--package-manager` / `--pm` with auto-detection (npm, pnpm, yarn, bun)
+- [ ] `--git` / `--no-git` to run `git init` and make an initial commit
+- [ ] Confirmation step before generating ("Continue?")
+- [ ] Print setup-specific next steps (e.g. `cp .env.example .env`, `npx prisma migrate dev`)
+- [ ] Spinner and coloured output (`ora` / `picocolors`); stop printing the internal template path
+- [ ] Node.js version check on startup
+- [ ] Support `.` to scaffold into the current directory
+- [ ] Use `node:util` `parseArgs` instead of hand-written argument parsing
 
 ### Project Generation
 
-- [x] Directory generation
-- [x] File generation
-- [x] Template system (Express JS & TS templates, token replacement)
-- [x] Configuration system
-- [x] Automatic dependency installation (`npm install` after generation)
-- [ ] Additional project templates (Fastify, Hono)
-- [ ] PostgreSQL
-- [ ] Database configuration
-- [ ] Prisma
-- [ ] PostgreSQL + Prisma integration
-
-- [ ] Database-aware templates
-- [ ] backloom generate
-- [ ] backloom generate resource
-- [ ] backloom add
-- [ ] Redis
-- [ ] Authentication
-- [ ] Swagger/OpenAPI
-- [ ] Docker
-- [ ] Testing
-- [ ] backloom check
-- [ ] backloom doctor
-- [ ] backloom routes
-- [ ] backloom upgrade
+- [x] Directory and file generation
+- [x] Template system with `{{PROJECT_NAME}}` replacement
+- [x] Automatic dependency installation (`npm install`)
+- [x] Express template (JavaScript & TypeScript)
+- [x] Fastify template (JavaScript & TypeScript, with `plugins/` structure)
+- [x] NestJS template (JavaScript & TypeScript)
+- [x] PostgreSQL (`pg`, `dotenv`, `.env.example`)
+- [x] Prisma (`schema.prisma`, `@prisma/client`, `postinstall: prisma generate`)
+- [x] PostgreSQL + Prisma integration
+- [x] Database config files in templates (`config/database`, `config/prisma`)
+- [ ] Only copy `config/database.*` / `config/prisma.*` when PostgreSQL / Prisma is selected (TypeScript projects with `--database none` currently fail to build)
+- [ ] Block or warn on invalid combinations (e.g. `--orm prisma --database none`)
+- [ ] Ship template `.gitignore` files as `gitignore` and rename after copying (npm strips `.gitignore` when publishing)
+- [ ] Add a `.gitignore` to the NestJS templates
+- [ ] Clean up the half-created folder if generation or `npm install` fails
+- [ ] Remove the duplicate `@prisma/client` call in `src/orm/prisma-setup.ts`
+- [ ] Skip binary files in `replaceInDirectory`
+- [ ] Hono template
+- [ ] More databases: MySQL, MongoDB, SQLite
+- [ ] More ORMs: Drizzle, TypeORM, Mongoose, Sequelize
+- [ ] Redis / caching
+- [ ] Authentication (JWT, sessions)
+- [ ] Swagger / OpenAPI
+- [ ] Docker (`Dockerfile`, `.dockerignore`, `docker-compose.yml` with Postgres)
+- [ ] GitHub Actions CI workflow for generated projects
 - [ ] Presets
-- [ ] Declarative configuration
+- [ ] Declarative configuration (`backloom.config.json`)
+- [ ] Custom / remote templates (`--template github:user/repo`)
+
+### Generated Project Quality
+
+- [x] Layered structure (config, controllers, routes, services, middleware)
+- [x] Health check route
+- [x] `PORT` read from environment in `config/index`
+- [x] Error middleware (Express)
+- [x] Request logging (Fastify `logger: true`)
+- [ ] Request logging for Express (`pino-http`)
+- [ ] `.env` / `.env.example` for every project (`PORT`, `NODE_ENV`), not only with a database
+- [ ] Environment variable validation (`zod` / `envalid`)
+- [ ] `404` handler and consistent JSON error format with status codes
+- [ ] Graceful shutdown (`SIGINT` / `SIGTERM`, close DB pool / Prisma client)
+- [ ] Security defaults: `helmet`, `cors`, rate limiting
+- [ ] Health check that reports database status
+- [ ] ESLint + Prettier config
+- [ ] Testing setup (Vitest / Jest + Supertest) with a sample health test
+- [ ] Example CRUD resource (route → controller → service)
+- [ ] Generated `README.md` in each new project
+- [ ] Prisma: example model and `db:migrate` / `db:studio` / `db:seed` scripts
+- [ ] Align dependency versions across templates (e.g. `@types/node` 22 vs 24)
+
+### Commands
+
+- [x] `backloom init`
+- [ ] `backloom generate`
+- [ ] `backloom generate resource <name>`
+- [ ] `backloom add <feature>`
+- [ ] `backloom check`
+- [ ] `backloom doctor`
+- [ ] `backloom routes`
+- [ ] `backloom upgrade`
 
 ### Developer Experience
 
 - [x] Clear CLI output
 - [x] Helpful error messages
-- [x] Comprehensive unit tests
-- [ ] Configuration options
-- [ ] Custom templates
+- [x] Unit tests (arguments, filesystem, generator, validation)
+- [x] Configuration options via flags and prompts
+- [ ] Rename `src/utils/valication.ts` → `validation.ts`
+- [ ] End-to-end test that generates every framework × language × database combination and runs `build`
+- [ ] ESLint + Prettier for the CLI codebase
+- [ ] Remove unused `ts-node` dev dependency
 - [ ] Improved CLI documentation
 
-### Release
+### Release & Repository
 
-- [x] Complete test coverage
 - [x] Production build setup (`npm run build`)
 - [x] npm package publishing
+- [x] Separate npm README (`README.npm.md`)
+- [ ] Add the missing `LICENSE` file
+- [ ] Remove committed `backloom-0.1.x.tgz` files and add `*.tgz` to `.gitignore`
+- [ ] Add `repository`, `homepage`, `bugs`, `author`, `engines` to `package.json`
+- [ ] GitHub Actions: `npm ci`, `npm run build`, `npm test` on every PR
+- [ ] `CHANGELOG.md` and GitHub Releases
+- [ ] `CONTRIBUTING.md`, issue templates and PR template
+- [ ] Automated publishing (`release-please` / `changesets`)
+
+### README
+
+- [ ] Rename title "Create Backend CLI" → **Backloom** and replace `create-backend` references
+- [ ] Update repo URLs (`backend-cli`) if the repository was renamed
+- [ ] Update "What's New" / "Planned Features" (Fastify, NestJS, PostgreSQL, Prisma are already supported)
+- [ ] "Supported options" table and full flag examples
+- [ ] Show the real generated folder structure
+- [ ] Badges (npm version, downloads, license, CI) and a demo GIF
+- [ ] "Requirements" section (Node.js version)
+- [ ] Remove the leftover "If you want, the release notes can be expanded…" sentence
 
 ## Contributing
 
