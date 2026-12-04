@@ -107,5 +107,11 @@ export function parseArguments(args: string[]): CLIArguments {
     throw new CLIError(`Unknown option: ${flag}`);
   }
 
+    if (result.orm === "prisma" && result.database === "none") {
+    throw new CLIError(
+      'Prisma needs a database. Use "--database postgresql" or "--orm none".'
+    );
+  }
+
   return result;
 }

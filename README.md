@@ -236,19 +236,30 @@ Checked items are already done, based on the v0.2.0 codebase. Unchecked items ar
 - [x] PostgreSQL + Prisma integration
 - [x] Database config files in templates (`config/database`, `config/prisma`)
 - [x] Only copy `config/database.*` / `config/prisma.*` when PostgreSQL / Prisma is selected (via `templates/addons/`)
-- [ ] Block or warn on invalid combinations (e.g. `--orm prisma --database none`)
+- [x] Block or warn on invalid combinations (e.g. `--orm prisma --database none`)
 - [ ] Ship template `.gitignore` files as `gitignore` and rename after copying (npm strips `.gitignore` when publishing)
 - [ ] Add a `.gitignore` to the NestJS templates
 - [ ] Clean up the half-created folder if generation or `npm install` fails
 - [ ] Remove the duplicate `@prisma/client` call in `src/orm/prisma-setup.ts`
 - [ ] Skip binary files in `replaceInDirectory`
 - [ ] Hono template
-- [ ] More databases: MySQL, MongoDB, SQLite
+- [ ] More databases: MySQL, SQLite
+- [ ] Supabase support (`--database supabase`)
+  - [ ] Prompt the user to paste their Supabase project URL and keys
+  - [ ] Write the keys to the project's `.env` automatically (and placeholders to `.env.example`)
+  - [ ] Connect the generated project to their Supabase instance
+  - [ ] Run the health route after setup to confirm the connection works
+- [ ] MongoDB support (`--database mongodb`)
+  - [ ] Prompt the user to paste their MongoDB connection string (e.g. MongoDB Atlas)
+  - [ ] Write it to the project's `.env` as `MONGODB_URI` automatically (and a placeholder to `.env.example`)
+  - [ ] Connect the generated project to their MongoDB database
+  - [ ] Run the health route after setup to confirm the connection works
 - [ ] More ORMs: Drizzle, TypeORM, Mongoose, Sequelize
-- [ ] Redis / caching
-- [ ] Authentication (JWT, sessions)
-- [ ] Swagger / OpenAPI
-- [ ] Docker (`Dockerfile`, `.dockerignore`, `docker-compose.yml` with Postgres)
+- [ ] Optional add-ons chosen through opt-in prompts or flags (e.g. `--docker`, `--auth`, `--swagger`)
+- [ ] Redis connection and cache helper
+- [ ] JWT authentication (register, login and a protected route)
+- [ ] Swagger / OpenAPI docs
+- [ ] Docker (`Dockerfile`, `.dockerignore`, `docker-compose.yml` with Postgres) so `docker compose up` runs everything
 - [ ] GitHub Actions CI workflow for generated projects
 - [ ] Presets
 - [ ] Declarative configuration (`backloom.config.json`)
@@ -272,17 +283,17 @@ Checked items are already done, based on the v0.2.0 codebase. Unchecked items ar
 - [ ] Testing setup (Vitest / Jest + Supertest) with a sample health test
 - [ ] Example CRUD resource (route → controller → service)
 - [ ] Generated `README.md` in each new project
-- [ ] Prisma: example model and `db:migrate` / `db:studio` / `db:seed` scripts
+- [ ] Prisma: example model, seed file and `db:migrate` / `db:studio` / `db:seed` scripts
 - [ ] Align dependency versions across templates (e.g. `@types/node` 22 vs 24)
 
 ### Commands
 
 - [x] `backloom init`
 - [ ] `backloom generate`
-- [ ] `backloom generate resource <name>`
-- [ ] `backloom add <feature>`
+- [ ] `backloom generate resource <name>` (route, controller and service, plus a Prisma model when Prisma is used)
+- [ ] `backloom add <feature>` (e.g. `add docker`, `add auth`, `add swagger`) to add features to an existing project
 - [ ] `backloom check`
-- [ ] `backloom doctor`
+- [ ] `backloom doctor` (checks Node.js version, env vars and database connection)
 - [ ] `backloom routes`
 - [ ] `backloom upgrade`
 

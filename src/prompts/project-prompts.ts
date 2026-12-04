@@ -65,9 +65,15 @@ export async function getProjectConfig(
       ],
     });
 
-  const database =
-    initialDatabase ??
-    await select<Database>({
+ let database: Database;
+
+  if (initialDatabase) {
+    database = initialDatabase;
+  } else if (initialORM === "prisma") {
+    console.log("Prisma needs a database, so PostgreSQL was selected.");
+    database = "postgresql";
+  } else {
+    database = await select<Database>({
       message: "Which database do you want to use?",
       choices: [
         {
@@ -80,10 +86,16 @@ export async function getProjectConfig(
         },
       ],
     });
+  }
 
-  const orm =
-    initialORM ??
-    await select<ORM>({
+  let orm: ORM;
+
+  if (initialORM) {
+    orm = initialORM;
+  } else if (database === "none") {
+    orm = "none";
+  } else {
+    orm = await select<ORM>({
       message: "Which ORM do you want to use?",
       choices: [
         {
@@ -96,6 +108,7 @@ export async function getProjectConfig(
         },
       ],
     });
+  }
 
   return {
     projectName,
