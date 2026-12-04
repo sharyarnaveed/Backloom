@@ -211,7 +211,7 @@ Checked items are already done, based on the v0.2.0 codebase. Unchecked items ar
 - [x] Unknown option / missing flag value detection
 - [x] Prevent overwriting an existing directory
 - [x] Custom `CLIError` with user-friendly messages
-- [ ] Show all flags and examples in `--help` (currently only lists `init`)
+- [x] Show all flags and examples in `--help` (currently only lists `init`)
 - [ ] `--yes` / `-y` to skip prompts and use defaults
 - [ ] `--skip-install` / `--no-install` flag
 - [ ] `--package-manager` / `--pm` with auto-detection (npm, pnpm, yarn, bun)
@@ -235,7 +235,7 @@ Checked items are already done, based on the v0.2.0 codebase. Unchecked items ar
 - [x] Prisma (`schema.prisma`, `@prisma/client`, `postinstall: prisma generate`)
 - [x] PostgreSQL + Prisma integration
 - [x] Database config files in templates (`config/database`, `config/prisma`)
-- [ ] Only copy `config/database.*` / `config/prisma.*` when PostgreSQL / Prisma is selected (TypeScript projects with `--database none` currently fail to build)
+- [x] Only copy `config/database.*` / `config/prisma.*` when PostgreSQL / Prisma is selected (via `templates/addons/`)
 - [ ] Block or warn on invalid combinations (e.g. `--orm prisma --database none`)
 - [ ] Ship template `.gitignore` files as `gitignore` and rename after copying (npm strips `.gitignore` when publishing)
 - [ ] Add a `.gitignore` to the NestJS templates

@@ -10,6 +10,7 @@ import {
 import { installpackage } from "../utils/packagemanager.js";
 import { setupDatabase } from "../database/database-setup.js";
 import { setupPrisma } from "../orm/prisma-setup.js";
+import { applyAddons } from "./addons.js";
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 async function resolveTemplatePath(
@@ -64,6 +65,10 @@ export async function generateProject(
 
 
 await copyDirectory(templatePath, projectPath);
+
+// templates/<framework>/<language> -> templates
+const templatesRoot = path.resolve(templatePath, "..", "..");
+await applyAddons(templatesRoot, config, projectPath);
 
 await replaceInDirectory(
   projectPath,

@@ -1,10 +1,5 @@
-import { checkDatabaseConnection } from "../config/database.js";
+import { getHealth } from "../services/health.service.js";
 
-export async function getHealth() {
-  await checkDatabaseConnection();
-
-  return {
-    status: "ok",
-    database: "connected",
-  };
+export async function healthController(_req, res) {
+  res.json(await getHealth());
 }

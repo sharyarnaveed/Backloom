@@ -62,7 +62,7 @@ describe("parseArguments", () => {
         "--framework",
         "nest",
       ]),
-      /Framework must be either express or fastify/
+      /Framework must be either express, fastify, or nestjs/
     );
   });
 
