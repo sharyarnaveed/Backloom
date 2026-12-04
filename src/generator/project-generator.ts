@@ -5,6 +5,7 @@ import type { ProjectConfig } from "../config/types.js";
 import {
   copyDirectory,
   directoryExists,
+  removeDirectory,
   renameGitignore,
   replaceInDirectory,
 } from "../utils/filesystem.js";
@@ -62,36 +63,47 @@ export async function generateProject(
     );
   }
 
-  console.log(`\nCreating project in: ${projectPath}`);
+    console.log(`\nCreating project in: ${projectPath}`);
   console.log(`Using template: ${templatePath}`);
 
+  try {
+    await copyDirectory(templatePath, projectPath);
+    await renameGitignore(projectPath);
 
-await copyDirectory(templatePath, projectPath);
-await renameGitignore(projectPath);
+    // templates/<framework>/<language> -> templates
+    const templatesRoot = path.resolve(templatePath, "..", "..");
+    await applyAddons(templatesRoot, config, projectPath);
 
-// templates/<framework>/<language> -> templates
-const templatesRoot = path.resolve(templatePath, "..", "..");
-await applyAddons(templatesRoot, config, projectPath);
+    await replaceInDirectory(
+      projectPath,
+      "{{PROJECT_NAME}}",
+      config.projectName
+    );
 
-await replaceInDirectory(
-  projectPath,
-  "{{PROJECT_NAME}}",
-  config.projectName
-);
+    await setupDatabase(
+      config.database,
+      config.language,
+      projectPath
+    );
 
-await setupDatabase(
-  config.database,
-  config.language,
-  projectPath
-);
+    if (config.orm === "prisma") {
+      await setupPrisma(
+        config.language,
+        projectPath
+      );
+    }
 
-if (config.orm === "prisma") {
-  await setupPrisma(
-    config.language,
-    projectPath
-  );
-}
+    console.log("\nInstalling dependencies...");
+    await installpackage(projectPath);
+  } catch (error) {
+    console.error("\nSomething went wrong. Removing the unfinished project folder...");
 
-console.log("\nInstalling dependencies...");
-await installpackage(projectPath);
+    try {
+      await removeDirectory(projectPath);
+    } catch {
+      console.error(`Could not remove "${projectPath}". Please delete it manually.`);
+    }
+
+    throw error;
+  }
 }

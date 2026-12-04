@@ -77,3 +77,12 @@ export async function renameGitignore(
     }
   }
 }
+
+export async function removeDirectory(
+  directoryPath: string
+): Promise<void> {
+  await fs.rm(directoryPath, {
+    recursive: true,
+    force: true,
+  });
+}

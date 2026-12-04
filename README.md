@@ -239,7 +239,7 @@ Checked items are already done, based on the v0.2.0 codebase. Unchecked items ar
 - [x] Block or warn on invalid combinations (e.g. `--orm prisma --database none`)
 - [x] Ship template `.gitignore` files as `gitignore` and rename after copying (npm strips `.gitignore` when publishing)
 - [x] Add a `.gitignore` to the NestJS templates
-- [ ] Clean up the half-created folder if generation or `npm install` fails
+- [x] Clean up the half-created folder if generation or `npm install` fails
 - [ ] Remove the duplicate `@prisma/client` call in `src/orm/prisma-setup.ts`
 - [ ] Skip binary files in `replaceInDirectory`
 - [ ] Hono template
