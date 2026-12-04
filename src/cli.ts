@@ -2,53 +2,80 @@
 
 import { getProjectConfig } from "./prompts/project-prompts.js";
 import { generateProject } from "./generator/project-generator.js";
-const command = process.argv[2];
-const cliArgs = process.argv.slice(3);
 import packageJson from "../package.json" with { type: "json" };
 import { parseArguments } from "./utils/arguments.js";
 
+const command = process.argv[2];
+const cliArgs = process.argv.slice(3);
 
+function getHelpText(): string {
+  return `
+Backloom v${packageJson.version}
+Production-ready backend project generator
+
+Usage:
+  backloom init [project-name] [options]
+  backloom [global options]
+
+Commands:
+  init                     Create a new backend project
+
+Init options:
+  --framework <name>       express | fastify | nestjs
+  --language <name>        typescript | javascript
+  --database <name>        postgresql | none
+  --orm <name>             prisma | none
+
+  Any option you leave out will be asked interactively.
+  Options accept both "--flag value" and "--flag=value".
+
+Global options:
+  -h, --help               Show this help
+  -v, --version            Show the installed version
+
+Examples:
+  backloom init
+  backloom init my-api
+  backloom init my-api --framework express --language typescript
+  backloom init my-api --framework=fastify --database=postgresql --orm=prisma
+`;
+}
 
 async function main() {
   if (command === "--help" || command === "-h") {
-    console.log(`
-Backloom
-
-Usage:
-  backloom init [project-name]
-
-Commands:
-  init    Create a new backend project
-
-Options:
-  -h, --help    Show help
-`);
-
+    console.log(getHelpText());
     return;
   }
+
   if (command === "--version" || command === "-v") {
-  console.log(packageJson.version);
-  return;
-}
+    console.log(packageJson.version);
+    return;
+  }
+
   if (command !== "init") {
     console.error("\nUsage: backloom init [project-name]");
+    console.error('Run "backloom --help" to see all options.');
     process.exit(1);
   }
+
   console.log("Backloom\n");
-const args = parseArguments(cliArgs);
-const config = await getProjectConfig(
-  args.projectName,
-  args.framework,
-  args.language,
-  args.database,
-  args.orm
-);
-console.log("\nYour configuration:");
-console.log(`  Project: ${config.projectName}`);
-console.log(`  Framework: ${config.framework}`);
-console.log(`  Language: ${config.language}`);
-console.log(`  Database: ${config.database}`);
-console.log(`  ORM: ${config.orm}`);
+
+  const args = parseArguments(cliArgs);
+  const config = await getProjectConfig(
+    args.projectName,
+    args.framework,
+    args.language,
+    args.database,
+    args.orm
+  );
+
+  console.log("\nYour configuration:");
+  console.log(`  Project: ${config.projectName}`);
+  console.log(`  Framework: ${config.framework}`);
+  console.log(`  Language: ${config.language}`);
+  console.log(`  Database: ${config.database}`);
+  console.log(`  ORM: ${config.orm}`);
+
   await generateProject(config);
 
   console.log("\nProject created successfully!");
