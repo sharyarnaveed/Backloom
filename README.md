@@ -240,8 +240,8 @@ Checked items are already done, based on the v0.2.0 codebase. Unchecked items ar
 - [x] Ship template `.gitignore` files as `gitignore` and rename after copying (npm strips `.gitignore` when publishing)
 - [x] Add a `.gitignore` to the NestJS templates
 - [x] Clean up the half-created folder if generation or `npm install` fails
-- [ ] Remove the duplicate `@prisma/client` call in `src/orm/prisma-setup.ts`
-- [ ] Skip binary files in `replaceInDirectory`
+- [x] Remove the duplicate `@prisma/client` call in `src/orm/prisma-setup.ts`
+- [x] Skip binary files in `replaceInDirectory`
 - [ ] Hono template
 - [ ] More databases: MySQL, SQLite
 - [ ] Supabase support (`--database supabase`)
@@ -285,6 +285,8 @@ Checked items are already done, based on the v0.2.0 codebase. Unchecked items ar
 - [ ] Generated `README.md` in each new project
 - [ ] Prisma: example model, seed file and `db:migrate` / `db:studio` / `db:seed` scripts
 - [ ] Align dependency versions across templates (e.g. `@types/node` 22 vs 24)
+
+> 🚀 **Release checkpoint: v0.3.0.** When every item above in **Core CLI**, **Project Generation** and **Generated Project Quality** is checked, publish the next version. The sections below come after this release.
 
 ### Commands
 

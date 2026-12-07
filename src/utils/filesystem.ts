@@ -22,12 +22,35 @@ export async function copyDirectory(
   });
 }
 
+function isBinary(buffer: Buffer): boolean {
+  // Same heuristic Git uses: a NUL byte in the first 8 KB means binary
+  const sampleLength = Math.min(buffer.length, 8000);
+
+  for (let i = 0; i < sampleLength; i++) {
+    if (buffer[i] === 0) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 export async function replaceInFile(
   filePath: string,
   search: string,
   replacement: string
 ): Promise<void> {
-  const content = await fs.readFile(filePath, "utf8");
+  const buffer = await fs.readFile(filePath);
+
+  if (isBinary(buffer)) {
+    return;
+  }
+
+  const content = buffer.toString("utf8");
+
+  if (!content.includes(search)) {
+    return;
+  }
 
   const updatedContent = content.replaceAll(search, replacement);
 

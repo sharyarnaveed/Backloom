@@ -7,6 +7,7 @@ export interface CLIArguments {
   language?: Language;
   database?: Database;
   orm?: ORM;
+    yes?: boolean;
 }
 
 export function parseArguments(args: string[]): CLIArguments {
@@ -103,7 +104,10 @@ export function parseArguments(args: string[]): CLIArguments {
       result.orm = orm;
       continue;
     }
-
+  if (arg === "--yes" || arg === "-y") {
+      result.yes = true;
+      continue;
+    }
     throw new CLIError(`Unknown option: ${flag}`);
   }
 

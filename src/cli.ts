@@ -25,7 +25,7 @@ Init options:
   --language <name>        typescript | javascript
   --database <name>        postgresql | none
   --orm <name>             prisma | none
-
+  -y, --yes                Skip prompts and use defaults for anything not given
   Any option you leave out will be asked interactively.
   Options accept both "--flag value" and "--flag=value".
 
@@ -66,7 +66,8 @@ async function main() {
     args.framework,
     args.language,
     args.database,
-    args.orm
+    args.orm,
+     args.yes
   );
 
   console.log("\nYour configuration:");

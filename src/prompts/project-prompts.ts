@@ -14,14 +14,17 @@ export async function getProjectConfig(
   initialFramework?: Framework,
   initialLanguage?: Language,
   initialDatabase?: Database,
-  initialORM?: ORM
+  initialORM?: ORM,
+  skipPrompts = false
 ): Promise<ProjectConfig> {
   const projectName =
     initialProjectName ??
-    await input({
-      message: "What is the name of your project?",
-      validate: validationprojectname,
-    });
+    (skipPrompts
+      ? "my-backend"
+      : await input({
+          message: "What is the name of your project?",
+          validate: validationprojectname,
+        }));
 
   const validationResult = validationprojectname(projectName);
 
@@ -31,59 +34,44 @@ export async function getProjectConfig(
 
   const framework =
     initialFramework ??
-    await select<Framework>({
-      message: "Which framework do you want to use?",
-      choices: [
-        {
-          name: "Express",
-          value: "express",
-        },
-        {
-          name: "Fastify",
-          value: "fastify",
-        },
-        {
-          name: "Nest JS",
-          value: "nestjs",
-        },
-      ],
-    });
+    (skipPrompts
+      ? "express"
+      : await select<Framework>({
+          message: "Which framework do you want to use?",
+          choices: [
+            { name: "Express", value: "express" },
+            { name: "Fastify", value: "fastify" },
+            { name: "Nest JS", value: "nestjs" },
+          ],
+        }));
 
   const language =
     initialLanguage ??
-    await select<Language>({
-      message: "Which language do you want to use?",
-      choices: [
-        {
-          name: "TypeScript",
-          value: "typescript",
-        },
-        {
-          name: "JavaScript",
-          value: "javascript",
-        },
-      ],
-    });
+    (skipPrompts
+      ? "typescript"
+      : await select<Language>({
+          message: "Which language do you want to use?",
+          choices: [
+            { name: "TypeScript", value: "typescript" },
+            { name: "JavaScript", value: "javascript" },
+          ],
+        }));
 
- let database: Database;
+  let database: Database;
 
   if (initialDatabase) {
     database = initialDatabase;
   } else if (initialORM === "prisma") {
     console.log("Prisma needs a database, so PostgreSQL was selected.");
     database = "postgresql";
+  } else if (skipPrompts) {
+    database = "none";
   } else {
     database = await select<Database>({
       message: "Which database do you want to use?",
       choices: [
-        {
-          name: "PostgreSQL",
-          value: "postgresql",
-        },
-        {
-          name: "None",
-          value: "none",
-        },
+        { name: "PostgreSQL", value: "postgresql" },
+        { name: "None", value: "none" },
       ],
     });
   }
@@ -92,29 +80,17 @@ export async function getProjectConfig(
 
   if (initialORM) {
     orm = initialORM;
-  } else if (database === "none") {
+  } else if (database === "none" || skipPrompts) {
     orm = "none";
   } else {
     orm = await select<ORM>({
       message: "Which ORM do you want to use?",
       choices: [
-        {
-          name: "Prisma",
-          value: "prisma",
-        },
-        {
-          name: "None",
-          value: "none",
-        },
+        { name: "Prisma", value: "prisma" },
+        { name: "None", value: "none" },
       ],
     });
   }
 
-  return {
-    projectName,
-    framework,
-    language,
-    database,
-    orm,
-  };
+  return { projectName, framework, language, database, orm };
 }
