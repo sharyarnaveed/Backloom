@@ -212,8 +212,8 @@ Checked items are already done, based on the v0.2.0 codebase. Unchecked items ar
 - [x] Prevent overwriting an existing directory
 - [x] Custom `CLIError` with user-friendly messages
 - [x] Show all flags and examples in `--help` (currently only lists `init`)
-- [ ] `--yes` / `-y` to skip prompts and use defaults
-- [ ] `--skip-install` / `--no-install` flag
+- [x] `--yes` / `-y` to skip prompts and use defaults
+- [x] `--skip-install` / `--no-install` flag
 - [ ] `--package-manager` / `--pm` with auto-detection (npm, pnpm, yarn, bun)
 - [ ] `--git` / `--no-git` to run `git init` and make an initial commit
 - [ ] Confirmation step before generating ("Continue?")

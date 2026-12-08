@@ -15,7 +15,9 @@ import { setupPrisma } from "../orm/prisma-setup.js";
 import { applyAddons } from "./addons.js";
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
-
+export interface GenerateOptions {
+  skipInstall?: boolean;
+}
 async function resolveTemplatePath(
   config: ProjectConfig
 ): Promise<string> {
@@ -46,7 +48,8 @@ async function resolveTemplatePath(
 }
 
 export async function generateProject(
-  config: ProjectConfig
+  config: ProjectConfig,
+  options: GenerateOptions = {}
 ): Promise<void> {
   const projectPath = path.resolve(
     process.cwd(),
@@ -91,6 +94,12 @@ export async function generateProject(
         config.language,
         projectPath
       );
+       if (options.skipInstall) {
+      console.log("\nSkipping dependency installation.");
+    } else {
+      console.log("\nInstalling dependencies...");
+      await installpackage(projectPath);
+    }
     }
 
     console.log("\nInstalling dependencies...");

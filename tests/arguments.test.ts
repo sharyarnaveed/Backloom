@@ -107,4 +107,43 @@ describe("parseArguments", () => {
       /Missing value for --language/
     );
   });
+
+  it("should parse --skip-install", () => {
+    const result = parseArguments(["my-api", "--skip-install"]);
+
+    assert.equal(result.skipInstall, true);
+  });
+
+  it("should parse --no-install as an alias", () => {
+    const result = parseArguments(["my-api", "--no-install"]);
+
+    assert.equal(result.skipInstall, true);
+  });
+
+  it("should leave skipInstall unset by default", () => {
+    const result = parseArguments(["my-api"]);
+
+    assert.equal(result.skipInstall, undefined);
+  });
+
+  it("should parse -y as a flag, not the project name", () => {
+    const result = parseArguments(["my-api", "-y"]);
+
+    assert.equal(result.projectName, "my-api");
+    assert.equal(result.yes, true);
+  });
+
+  it("should combine --skip-install with other options", () => {
+    const result = parseArguments([
+      "my-api",
+      "--framework=fastify",
+      "-y",
+      "--no-install",
+    ]);
+
+    assert.equal(result.projectName, "my-api");
+    assert.equal(result.framework, "fastify");
+    assert.equal(result.yes, true);
+    assert.equal(result.skipInstall, true);
+  });
 });

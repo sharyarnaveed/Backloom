@@ -8,6 +8,7 @@ export interface CLIArguments {
   database?: Database;
   orm?: ORM;
     yes?: boolean;
+    skipInstall?: boolean;
 }
 
 export function parseArguments(args: string[]): CLIArguments {
@@ -16,7 +17,7 @@ export function parseArguments(args: string[]): CLIArguments {
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
 
-    if (!arg.startsWith("--")) {
+    if (!arg.startsWith("-")) {
       if (!result.projectName) {
         result.projectName = arg;
         continue;
@@ -104,8 +105,13 @@ export function parseArguments(args: string[]): CLIArguments {
       result.orm = orm;
       continue;
     }
-  if (arg === "--yes" || arg === "-y") {
+ if (arg === "--yes" || arg === "-y") {
       result.yes = true;
+      continue;
+    }
+
+    if (arg === "--skip-install" || arg === "--no-install") {
+      result.skipInstall = true;
       continue;
     }
     throw new CLIError(`Unknown option: ${flag}`);

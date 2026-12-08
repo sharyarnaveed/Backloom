@@ -25,6 +25,7 @@ Init options:
   --language <name>        typescript | javascript
   --database <name>        postgresql | none
   --orm <name>             prisma | none
+  --skip-install           Skip installing dependencies
   -y, --yes                Skip prompts and use defaults for anything not given
   Any option you leave out will be asked interactively.
   Options accept both "--flag value" and "--flag=value".
@@ -77,12 +78,16 @@ async function main() {
   console.log(`  Database: ${config.database}`);
   console.log(`  ORM: ${config.orm}`);
 
-  await generateProject(config);
+await generateProject(config, { skipInstall: args.skipInstall });
 
   console.log("\nProject created successfully!");
   console.log(`  cd ${config.projectName}`);
+  if (args.skipInstall) {
+    console.log("  npm install");
+  }
   console.log("  npm run dev");
 }
+
 
 main().catch((error) => {
   console.error(`\n${error.message}`);
