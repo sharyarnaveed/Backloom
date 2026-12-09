@@ -1,15 +1,40 @@
 import { spawn } from "node:child_process";
+import type { PackageManager } from "../config/types.js";
 
-export function installpackage(projectPath: string) {
+export function detectPackageManager(
+  userAgent = process.env.npm_config_user_agent
+): PackageManager {
+  // e.g. "pnpm/9.12.0 npm/? node/v22.11.0 linux x64"
+  const name = userAgent?.split(" ")[0]?.split("/")[0];
+
+  if (name === "pnpm" || name === "yarn" || name === "bun") {
+    return name;
+  }
+
+  return "npm";
+}
+
+export function installpackage(
+  projectPath: string,
+  packageManager: PackageManager = "npm"
+) {
   return new Promise<void>((resolve, reject) => {
-    const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-
-    spawn(npm, ["install"], { cwd: projectPath, stdio: "inherit" })
+    spawn(packageManager, ["install"], {
+      cwd: projectPath,
+      stdio: "inherit",
+      shell: process.platform === "win32",
+    })
       .on("error", (error) => {
-        reject(new Error(`Could not run npm install: ${error.message}`));
+        reject(
+          new Error(
+            `Could not run "${packageManager} install". Is ${packageManager} installed? (${error.message})`
+          )
+        );
       })
       .on("close", (code) => {
-        code === 0 ? resolve() : reject(new Error("npm install failed."));
+        code === 0
+          ? resolve()
+          : reject(new Error(`${packageManager} install failed.`));
       });
   });
 }

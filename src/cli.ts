@@ -4,7 +4,7 @@ import { getProjectConfig } from "./prompts/project-prompts.js";
 import { generateProject } from "./generator/project-generator.js";
 import packageJson from "../package.json" with { type: "json" };
 import { parseArguments } from "./utils/arguments.js";
-
+import { detectPackageManager } from "./utils/packagemanager.js";
 const command = process.argv[2];
 const cliArgs = process.argv.slice(3);
 
@@ -25,6 +25,7 @@ Init options:
   --language <name>        typescript | javascript
   --database <name>        postgresql | none
   --orm <name>             prisma | none
+   --package-manager <name> npm | pnpm | yarn | bun (alias: --pm, default: auto-detected)
   --skip-install           Skip installing dependencies
   -y, --yes                Skip prompts and use defaults for anything not given
   Any option you leave out will be asked interactively.
@@ -68,8 +69,10 @@ async function main() {
     args.language,
     args.database,
     args.orm,
-     args.yes
+    args.yes
   );
+
+ const packageManager = args.packageManager ?? detectPackageManager();
 
   console.log("\nYour configuration:");
   console.log(`  Project: ${config.projectName}`);
@@ -77,15 +80,19 @@ async function main() {
   console.log(`  Language: ${config.language}`);
   console.log(`  Database: ${config.database}`);
   console.log(`  ORM: ${config.orm}`);
+  console.log(`  Package manager: ${packageManager}`);
 
-await generateProject(config, { skipInstall: args.skipInstall });
+  await generateProject(config, {
+    skipInstall: args.skipInstall,
+    packageManager,
+  });
 
   console.log("\nProject created successfully!");
   console.log(`  cd ${config.projectName}`);
   if (args.skipInstall) {
-    console.log("  npm install");
+    console.log(`  ${packageManager} install`);
   }
-  console.log("  npm run dev");
+  console.log(`  ${packageManager} run dev`);
 }
 
 

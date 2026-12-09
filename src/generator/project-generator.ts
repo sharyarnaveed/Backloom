@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CLIError } from "../utils/errors.js";
-import type { ProjectConfig } from "../config/types.js";
+import type { PackageManager, ProjectConfig } from "../config/types.js";
 import {
   copyDirectory,
   directoryExists,
@@ -17,6 +17,7 @@ import { applyAddons } from "./addons.js";
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 export interface GenerateOptions {
   skipInstall?: boolean;
+  packageManager?: PackageManager;
 }
 async function resolveTemplatePath(
   config: ProjectConfig
@@ -89,21 +90,20 @@ export async function generateProject(
       projectPath
     );
 
-    if (config.orm === "prisma") {
+     if (config.orm === "prisma") {
       await setupPrisma(
         config.language,
         projectPath
       );
-       if (options.skipInstall) {
-      console.log("\nSkipping dependency installation.");
-    } else {
-      console.log("\nInstalling dependencies...");
-      await installpackage(projectPath);
-    }
     }
 
-    console.log("\nInstalling dependencies...");
-    await installpackage(projectPath);
+    if (options.skipInstall) {
+      console.log("\nSkipping dependency installation.");
+    } else {
+      const packageManager = options.packageManager ?? "npm";
+      console.log(`\nInstalling dependencies with ${packageManager}...`);
+      await installpackage(projectPath, packageManager);
+    }
   } catch (error) {
     console.error("\nSomething went wrong. Removing the unfinished project folder...");
 

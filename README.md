@@ -197,9 +197,11 @@ npm run build
 
 ## Roadmap
 
-Checked items are already done, based on the v0.2.0 codebase. Unchecked items are planned.
+The roadmap is split into versions. Each version has its own checklist, grouped by area (Core CLI, Project Generation, Generated Project Quality, and so on). When every item in a version is checked, that version gets published. Checked items are already done.
 
-### Core CLI
+### ✅ v0.1.0 – v0.2.0 (released)
+
+#### Core CLI
 
 - [x] Initial project setup
 - [x] CLI entry point (`backloom`)
@@ -211,19 +213,8 @@ Checked items are already done, based on the v0.2.0 codebase. Unchecked items ar
 - [x] Unknown option / missing flag value detection
 - [x] Prevent overwriting an existing directory
 - [x] Custom `CLIError` with user-friendly messages
-- [x] Show all flags and examples in `--help` (currently only lists `init`)
-- [x] `--yes` / `-y` to skip prompts and use defaults
-- [x] `--skip-install` / `--no-install` flag
-- [ ] `--package-manager` / `--pm` with auto-detection (npm, pnpm, yarn, bun)
-- [ ] `--git` / `--no-git` to run `git init` and make an initial commit
-- [ ] Confirmation step before generating ("Continue?")
-- [ ] Print setup-specific next steps (e.g. `cp .env.example .env`, `npx prisma migrate dev`)
-- [ ] Spinner and coloured output (`ora` / `picocolors`); stop printing the internal template path
-- [ ] Node.js version check on startup
-- [ ] Support `.` to scaffold into the current directory
-- [ ] Use `node:util` `parseArgs` instead of hand-written argument parsing
 
-### Project Generation
+#### Project Generation
 
 - [x] Directory and file generation
 - [x] Template system with `{{PROJECT_NAME}}` replacement
@@ -235,6 +226,50 @@ Checked items are already done, based on the v0.2.0 codebase. Unchecked items ar
 - [x] Prisma (`schema.prisma`, `@prisma/client`, `postinstall: prisma generate`)
 - [x] PostgreSQL + Prisma integration
 - [x] Database config files in templates (`config/database`, `config/prisma`)
+
+#### Generated Project Quality
+
+- [x] Layered structure (config, controllers, routes, services, middleware)
+- [x] Health check route
+- [x] `PORT` read from environment in `config/index`
+- [x] Error middleware (Express)
+- [x] Request logging (Fastify `logger: true`)
+
+#### Developer Experience
+
+- [x] Clear CLI output
+- [x] Helpful error messages
+- [x] Unit tests (arguments, filesystem, generator, validation)
+- [x] Configuration options via flags and prompts
+
+#### Release & Repository
+
+- [x] Production build setup (`npm run build`)
+- [x] npm package publishing
+- [x] Separate npm README (`README.npm.md`)
+
+---
+
+### 🚧 v0.3.0 – CLI polish & repository hygiene
+
+Goal: make the existing CLI reliable, pleasant to use, and properly packaged.
+
+#### Core CLI
+
+- [x] Show all flags and examples in `--help`
+- [x] `--yes` / `-y` to skip prompts and use defaults
+- [x] `--skip-install` / `--no-install` flag
+- [ ] `--package-manager` / `--pm` with auto-detection (npm, pnpm, yarn, bun)
+- [ ] `--git` / `--no-git` to run `git init` and make an initial commit
+- [ ] Confirmation step before generating ("Continue?")
+- [ ] Print setup-specific next steps (e.g. `cp .env.example .env`, `npx prisma migrate dev`)
+- [ ] Spinner and coloured output (`ora` / `picocolors`); stop printing the internal template path
+- [ ] Node.js version check on startup
+- [ ] Support `.` to scaffold into the current directory
+- [ ] Use `node:util` `parseArgs` instead of hand-written argument parsing
+
+#### Project Generation
+
 - [x] Only copy `config/database.*` / `config/prisma.*` when PostgreSQL / Prisma is selected (via `templates/addons/`)
 - [x] Block or warn on invalid combinations (e.g. `--orm prisma --database none`)
 - [x] Ship template `.gitignore` files as `gitignore` and rename after copying (npm strips `.gitignore` when publishing)
@@ -242,7 +277,78 @@ Checked items are already done, based on the v0.2.0 codebase. Unchecked items ar
 - [x] Clean up the half-created folder if generation or `npm install` fails
 - [x] Remove the duplicate `@prisma/client` call in `src/orm/prisma-setup.ts`
 - [x] Skip binary files in `replaceInDirectory`
-- [ ] Hono template
+
+#### Developer Experience
+
+- [ ] Rename `src/utils/valication.ts` → `validation.ts`
+- [ ] Remove unused `ts-node` dev dependency
+- [ ] ESLint + Prettier for the CLI codebase
+- [ ] End-to-end test that generates every framework × language × database combination and runs `build`
+
+#### Release & Repository
+
+- [ ] Add the missing `LICENSE` file
+- [ ] Remove committed `backloom-0.1.x.tgz` files and add `*.tgz` to `.gitignore`
+- [ ] Add `repository`, `homepage`, `bugs`, `author`, `engines` to `package.json`
+- [ ] GitHub Actions: `npm ci`, `npm run build`, `npm test` on every PR
+- [ ] `CHANGELOG.md` and GitHub Releases
+
+#### README
+
+- [ ] Rename title "Create Backend CLI" → **Backloom** and replace `create-backend` references
+- [ ] Update repo URLs (`backend-cli`) if the repository was renamed
+- [ ] Update "What's New" / "Planned Features" (Fastify, NestJS, PostgreSQL, Prisma are already supported)
+- [ ] "Supported options" table and full flag examples
+- [ ] Show the real generated folder structure
+- [ ] "Requirements" section (Node.js version)
+- [ ] Remove the leftover "If you want, the release notes can be expanded…" sentence
+
+> 🚀 **Release checkpoint: v0.3.0.** Publish when every item in this version is checked.
+
+---
+
+### v0.4.0 – Generated project quality
+
+Goal: every generated project is production-ready out of the box.
+
+#### Project Generation
+
+- [ ] Hono template (JavaScript & TypeScript)
+- [ ] Align dependency versions across templates (e.g. `@types/node` 22 vs 24)
+
+#### Generated Project Quality
+
+- [ ] `.env` / `.env.example` for every project (`PORT`, `NODE_ENV`), not only with a database
+- [ ] Environment variable validation (`zod` / `envalid`)
+- [ ] Request logging for Express (`pino-http`)
+- [ ] `404` handler and consistent JSON error format with status codes
+- [ ] Graceful shutdown (`SIGINT` / `SIGTERM`, close DB pool / Prisma client)
+- [ ] Security defaults: `helmet`, `cors`, rate limiting
+- [ ] Health check that reports database status
+- [ ] ESLint + Prettier config
+- [ ] Testing setup (Vitest / Jest + Supertest) with a sample health test
+- [ ] Example CRUD resource (route → controller → service)
+- [ ] Generated `README.md` in each new project
+- [ ] Prisma: example model, seed file and `db:migrate` / `db:studio` / `db:seed` scripts
+
+#### README
+
+- [ ] Badges (npm version, downloads, license, CI) and a demo GIF
+
+> 🚀 **Release checkpoint: v0.4.0.**
+
+---
+
+### v0.5.0 – Databases & ORMs
+
+Goal: support the most common databases and ORMs.
+
+#### Core CLI
+
+- [ ] Extend invalid-combination checks for the new databases and ORMs (e.g. Mongoose requires MongoDB)
+
+#### Project Generation
+
 - [ ] More databases: MySQL, SQLite
 - [ ] Supabase support (`--database supabase`)
   - [ ] Prompt the user to paste their Supabase project URL and keys
@@ -255,85 +361,78 @@ Checked items are already done, based on the v0.2.0 codebase. Unchecked items ar
   - [ ] Connect the generated project to their MongoDB database
   - [ ] Run the health route after setup to confirm the connection works
 - [ ] More ORMs: Drizzle, TypeORM, Mongoose, Sequelize
-- [ ] Optional add-ons chosen through opt-in prompts or flags (e.g. `--docker`, `--auth`, `--swagger`)
 - [ ] Redis connection and cache helper
+
+#### Developer Experience
+
+- [ ] Extend the end-to-end test to cover every new database and ORM combination
+
+> 🚀 **Release checkpoint: v0.5.0.**
+
+---
+
+### v0.6.0 – Add-ons
+
+Goal: opt-in features, for new projects and existing ones.
+
+#### Core CLI
+
+- [ ] Optional add-ons chosen through opt-in prompts or flags (e.g. `--docker`, `--auth`, `--swagger`)
+
+#### Commands
+
+- [ ] `backloom add <feature>` (e.g. `add docker`, `add auth`, `add swagger`) to add features to an existing project
+
+#### Project Generation
+
 - [ ] JWT authentication (register, login and a protected route)
 - [ ] Swagger / OpenAPI docs
 - [ ] Docker (`Dockerfile`, `.dockerignore`, `docker-compose.yml` with Postgres) so `docker compose up` runs everything
 - [ ] GitHub Actions CI workflow for generated projects
-- [ ] Presets
-- [ ] Declarative configuration (`backloom.config.json`)
-- [ ] Custom / remote templates (`--template github:user/repo`)
 
-### Generated Project Quality
+> 🚀 **Release checkpoint: v0.6.0.**
 
-- [x] Layered structure (config, controllers, routes, services, middleware)
-- [x] Health check route
-- [x] `PORT` read from environment in `config/index`
-- [x] Error middleware (Express)
-- [x] Request logging (Fastify `logger: true`)
-- [ ] Request logging for Express (`pino-http`)
-- [ ] `.env` / `.env.example` for every project (`PORT`, `NODE_ENV`), not only with a database
-- [ ] Environment variable validation (`zod` / `envalid`)
-- [ ] `404` handler and consistent JSON error format with status codes
-- [ ] Graceful shutdown (`SIGINT` / `SIGTERM`, close DB pool / Prisma client)
-- [ ] Security defaults: `helmet`, `cors`, rate limiting
-- [ ] Health check that reports database status
-- [ ] ESLint + Prettier config
-- [ ] Testing setup (Vitest / Jest + Supertest) with a sample health test
-- [ ] Example CRUD resource (route → controller → service)
-- [ ] Generated `README.md` in each new project
-- [ ] Prisma: example model, seed file and `db:migrate` / `db:studio` / `db:seed` scripts
-- [ ] Align dependency versions across templates (e.g. `@types/node` 22 vs 24)
+---
 
-> 🚀 **Release checkpoint: v0.3.0.** When every item above in **Core CLI**, **Project Generation** and **Generated Project Quality** is checked, publish the next version. The sections below come after this release.
+### v0.7.0 – Code generation & project tools
 
-### Commands
+Goal: help after the project is created, not only at the start.
+
+#### Commands
 
 - [x] `backloom init`
 - [ ] `backloom generate`
 - [ ] `backloom generate resource <name>` (route, controller and service, plus a Prisma model when Prisma is used)
-- [ ] `backloom add <feature>` (e.g. `add docker`, `add auth`, `add swagger`) to add features to an existing project
 - [ ] `backloom check`
 - [ ] `backloom doctor` (checks Node.js version, env vars and database connection)
 - [ ] `backloom routes`
 - [ ] `backloom upgrade`
 
-### Developer Experience
+> 🚀 **Release checkpoint: v0.7.0.**
 
-- [x] Clear CLI output
-- [x] Helpful error messages
-- [x] Unit tests (arguments, filesystem, generator, validation)
-- [x] Configuration options via flags and prompts
-- [ ] Rename `src/utils/valication.ts` → `validation.ts`
-- [ ] End-to-end test that generates every framework × language × database combination and runs `build`
-- [ ] ESLint + Prettier for the CLI codebase
-- [ ] Remove unused `ts-node` dev dependency
+---
+
+### v1.0.0 – Customization & stable release
+
+Goal: let users bring their own setups, and make the project easy to contribute to.
+
+#### Project Generation
+
+- [ ] Presets
+- [ ] Declarative configuration (`backloom.config.json`)
+- [ ] Custom / remote templates (`--template github:user/repo`)
+
+#### Developer Experience
+
 - [ ] Improved CLI documentation
 
-### Release & Repository
+#### Release & Repository
 
-- [x] Production build setup (`npm run build`)
-- [x] npm package publishing
-- [x] Separate npm README (`README.npm.md`)
-- [ ] Add the missing `LICENSE` file
-- [ ] Remove committed `backloom-0.1.x.tgz` files and add `*.tgz` to `.gitignore`
-- [ ] Add `repository`, `homepage`, `bugs`, `author`, `engines` to `package.json`
-- [ ] GitHub Actions: `npm ci`, `npm run build`, `npm test` on every PR
-- [ ] `CHANGELOG.md` and GitHub Releases
 - [ ] `CONTRIBUTING.md`, issue templates and PR template
 - [ ] Automated publishing (`release-please` / `changesets`)
 
-### README
+> 🚀 **Release checkpoint: v1.0.0.**
 
-- [ ] Rename title "Create Backend CLI" → **Backloom** and replace `create-backend` references
-- [ ] Update repo URLs (`backend-cli`) if the repository was renamed
-- [ ] Update "What's New" / "Planned Features" (Fastify, NestJS, PostgreSQL, Prisma are already supported)
-- [ ] "Supported options" table and full flag examples
-- [ ] Show the real generated folder structure
-- [ ] Badges (npm version, downloads, license, CI) and a demo GIF
-- [ ] "Requirements" section (Node.js version)
-- [ ] Remove the leftover "If you want, the release notes can be expanded…" sentence
 
 ## Contributing
 

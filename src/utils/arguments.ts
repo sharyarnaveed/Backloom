@@ -1,4 +1,4 @@
-import type { Database, Framework, Language, ORM } from "../config/types.js";
+import type { Database, Framework, Language, ORM, PackageManager } from "../config/types.js";
 import { CLIError } from "./errors.js";
 
 export interface CLIArguments {
@@ -7,8 +7,9 @@ export interface CLIArguments {
   language?: Language;
   database?: Database;
   orm?: ORM;
-    yes?: boolean;
-    skipInstall?: boolean;
+  yes?: boolean;
+  skipInstall?: boolean;
+  packageManager?: PackageManager;
 }
 
 export function parseArguments(args: string[]): CLIArguments {
@@ -105,7 +106,28 @@ export function parseArguments(args: string[]): CLIArguments {
       result.orm = orm;
       continue;
     }
- if (arg === "--yes" || arg === "-y") {
+    if (flag === "--package-manager" || flag === "--pm") {
+      const packageManager = value ?? args[++i];
+
+      if (!packageManager) {
+        throw new CLIError(`Missing value for ${flag}.`);
+      }
+
+      if (
+        packageManager !== "npm" &&
+        packageManager !== "pnpm" &&
+        packageManager !== "yarn" &&
+        packageManager !== "bun"
+      ) {
+        throw new CLIError(
+          "Package manager must be either npm, pnpm, yarn, or bun."
+        );
+      }
+
+      result.packageManager = packageManager;
+      continue;
+    }
+    if (arg === "--yes" || arg === "-y") {
       result.yes = true;
       continue;
     }
@@ -117,7 +139,7 @@ export function parseArguments(args: string[]): CLIArguments {
     throw new CLIError(`Unknown option: ${flag}`);
   }
 
-    if (result.orm === "prisma" && result.database === "none") {
+  if (result.orm === "prisma" && result.database === "none") {
     throw new CLIError(
       'Prisma needs a database. Use "--database postgresql" or "--orm none".'
     );

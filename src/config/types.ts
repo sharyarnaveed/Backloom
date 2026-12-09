@@ -22,3 +22,8 @@ export interface ProjectConfig {
   database: Database;
   orm: ORM;
 }
+export type PackageManager =
+  | "npm"
+  | "pnpm"
+  | "yarn"
+  | "bun";
