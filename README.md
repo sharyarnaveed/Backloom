@@ -1,159 +1,186 @@
-# Create Backend CLI
+# Backloom
 
 A CLI tool for scaffolding modern backend applications with a consistent, clean, and production-oriented project structure.
 
-Create Backend CLI is designed to reduce the repetitive work involved in starting a new backend project by automatically generating the initial project structure, configuration, boilerplate, and installing dependencies from the command line.
+Backloom reduces the repetitive work of starting a new backend project: it generates the project structure, configuration and boilerplate, sets up your database and ORM, installs dependencies and initialises a git repository, all from one command.
 
 ## Status
 
 **Active Development**
 
-This project is currently under active development. 
+This project is currently under active development. See the [CHANGELOG](CHANGELOG.md) for release notes.
 
 ## What's New
 
-This release adds several user-facing features and improvements to make project generation easier and more flexible:
+**v0.3.0**
 
-- Backend scaffolding generator with support for both Express and Fastify.
-- JavaScript and TypeScript template support (four templates: Express+JS, Express+TS, Fastify+JS, Fastify+TS).
-- Automatic `npm install` after project creation and automatic project-name replacement in generated files.
-- CLI improvements: `init` command, positional project name (`backloom init my-api`), `--framework` and `--language` flags (supports `=` syntax), and `--help`/`-h` and `--version`/`-v` flags.
-- Robust validation and error handling: project-name validation (no empty names, no uppercase letters, disallowed characters, no leading/trailing `-`), rejects unsupported frameworks/languages, detects unknown options and missing flag values, and prevents overwriting existing directories.
-- Generated projects now include a meaningful backend structure (config, controllers, middleware, routes, services); Fastify templates include a `plugins/` structure.
+- `--yes` / `-y` to skip prompts and use defaults
+- `--skip-install` / `--no-install` to skip installing dependencies
+- `--package-manager` / `--pm` with auto-detection (npm, pnpm, yarn, bun)
+- `--git` / `--no-git`: runs `git init` and makes an initial commit (on by default)
+- `--help` lists every option with examples
+- Database files are only added when PostgreSQL / Prisma is selected; invalid combinations are blocked
+- The half-created project folder is removed if generation or install fails
 
-If you want, the release notes can be expanded into a CHANGELOG file or linked to GitHub releases.
+**v0.2.0**
 
-### What Has Been Done So Far
-
-- **CLI Entrypoint & Execution Engine**: `src/cli.ts` configured as the CLI binary (`create-backend`), supporting `init` commands, as well as `--help` / `-h` and `--version` / `-v` flags.
-- **Interactive Prompts**: Prompts system built using `@inquirer/prompts` (`src/prompts/project-prompts.ts`) for collecting:
-  - Project name
-  - Framework choice (Express, with Fastify and Hono planned)
-  - Language choice (TypeScript, JavaScript)
-- **Input Validation**: `src/utils/validation.ts` validating npm package naming conventions (length limits, non-empty, allowed characters, hyphen placement).
-- **Filesystem Helpers**: `src/utils/filesystem.ts` implementing directory checks, recursive directory copying, and string replacement across project files (`replaceInDirectory`).
-- **Scaffolding Generator Engine**: `src/generator/project-generator.ts` handling directory verification, template directory copying, and replacement of `{{PROJECT_NAME}}` placeholders.
-- **Automatic Dependency Installation**: `src/utils/packagemanager.ts` utilizing child process spawning to automatically execute `npm install` in the generated project directory.
-- **Project Scaffolding Templates**:
-  - Express + JavaScript starter template (`templates/express/javascript`)
-  - Express + TypeScript starter template (`templates/express/typescript`)
-- **Automated Test Suite**: Comprehensive tests for filesystem helpers, project generator, and input validation using Node.js test runner (`npm test`).
-- **Error Handling**: Custom `CLIError` class (`src/utils/errors.ts`) providing user-friendly exception handling.
+- NestJS template
+- PostgreSQL support (`pg`, `dotenv`, `.env.example`)
+- Prisma ORM support
 
 ## Features
 
-- Interactive project setup
-- Backend project scaffolding
-- Automatic project structure generation
-- Configurable project templates
-- Automatic package dependency installation (`npm install`)
-- Support for CLI flags (`--help`, `--version`)
-- Clean and consistent project structure
-- Extensible architecture intended for production-oriented backend projects
+- Interactive prompts, or fully non-interactive with flags
+- Frameworks: **Express**, **Fastify**, **NestJS**
+- Languages: **TypeScript** and **JavaScript**
+- Database: **PostgreSQL** (optional)
+- ORM: **Prisma** (optional)
+- Layered project structure (config, controllers, routes, services, middleware) with a health check route
+- Automatic dependency installation with npm, pnpm, yarn or bun
+- Automatic `git init` and initial commit
+- Project name validation (npm naming rules) and protection against overwriting existing folders
 
 ## Planned Features
 
-- Multiple backend templates (Fastify, Hono)
-- Database configuration
+- Hono template
+- More databases (MySQL, MongoDB, SQLite) and ORMs (Drizzle, TypeORM, Mongoose)
 - Authentication setup
-- Environment configuration
-- API boilerplate
-- Custom project configurations
-- npm package distribution
+- Environment variable validation
+- Testing, linting and Docker setup in generated projects
+- Example CRUD resource
+
+See the [Roadmap](#roadmap) for the full plan.
+
+## Requirements
+
+- **Node.js 20.17 or newer** (check with `node --version`)
+- npm, pnpm, yarn or bun
+- git (optional, for the automatic initial commit)
+- A running PostgreSQL server if you choose PostgreSQL
 
 ## Installation
 
-The package is published on npm and is available to use immediately:
+Run it directly with npx, no install needed:
 
 ```bash
 npx backloom init
 ```
 
-You can also install it globally:
+Or install it globally:
 
 ```bash
 npm install -g backloom
 ```
 
-For local development, clone the repository and install the dependencies locally:
-
-```bash
-git clone https://github.com/sharyarnaveed/backend-cli.git
-cd backend-cli
-npm install
-```
-
 ## Usage
 
-During development, the CLI can be run locally using the project's configured development command:
-
 ```bash
-npm run dev
+backloom init [project-name] [options]
 ```
 
-Or run the build and test scripts:
+Any option you leave out is asked interactively. Options accept both `--flag value` and `--flag=value`.
+
+### Supported options
+
+| Option                            | Values                                | Default                       |
+| --------------------------------- | ------------------------------------- | ----------------------------- |
+| `--framework <name>`              | `express`, `fastify`, `nestjs`        | `express` (with `--yes`)      |
+| `--language <name>`               | `typescript`, `javascript`            | `typescript` (with `--yes`)   |
+| `--database <name>`               | `postgresql`, `none`                  | `none` (with `--yes`)         |
+| `--orm <name>`                    | `prisma`, `none`                      | `none` (with `--yes`)         |
+| `--package-manager`, `--pm <name>` | `npm`, `pnpm`, `yarn`, `bun`         | auto-detected                 |
+| `--skip-install`, `--no-install`  | –                                     | dependencies are installed    |
+| `--git` / `--no-git`              | –                                     | `--git` (on)                  |
+| `-y`, `--yes`                     | –                                     | off (prompts are shown)       |
+| `-h`, `--help`                    | –                                     | –                             |
+| `-v`, `--version`                 | –                                     | –                             |
+
+With `--yes` and no project name, the project is called `my-backend`. Choosing `--orm prisma` without a database selects PostgreSQL automatically; `--orm prisma --database none` is rejected.
+
+### Examples
 
 ```bash
-npm run build
-npm test
-```
-
-The published CLI works as:
-
-```bash
+# Interactive: answer the prompts
 npx backloom init
-```
 
-Available flags:
+# Give the name, answer the rest
+npx backloom init my-api
 
-```bash
+# Express + TypeScript, no prompts
+npx backloom init my-api --framework express --language typescript --yes
+
+# Fastify + PostgreSQL + Prisma using pnpm
+npx backloom init my-api --framework=fastify --database=postgresql --orm=prisma --pm pnpm
+
+# NestJS + JavaScript, skip install and git
+npx backloom init my-api --framework nestjs --language javascript --skip-install --no-git
+
+# Accept every default (Express + TypeScript, no database)
+npx backloom init --yes
+
 backloom --help     # Show help information
-backloom --version  # Output the current CLI version
+backloom --version  # Show the installed version
 ```
 
-## Example
+## Generated project structure
 
-The goal is to allow developers to create a new backend project without manually setting up initial boilerplate or installing basic dependencies.
-
-For example:
-
-```bash
-npx backloom init
-```
-
-The CLI will guide the developer through interactive prompts (project name, framework, language), generate the files, and automatically run `npm install`.
-
-A generated project structure may look like:
+`backloom init my-api --framework express --language typescript --database postgresql --orm prisma` creates:
 
 ```text
 my-api/
+├── prisma/
+│   └── schema.prisma          # only with Prisma
 ├── src/
-│   ├── app.ts (or app.js)
-│   └── server.ts (or server.js)
-├── node_modules/
+│   ├── config/
+│   │   ├── index.ts           # PORT and other settings
+│   │   ├── database.ts        # only with PostgreSQL
+│   │   └── prisma.ts          # only with Prisma
+│   ├── controllers/
+│   │   └── health.controller.ts
+│   ├── middleware/
+│   │   └── error.middleware.ts
+│   ├── routes/
+│   │   └── health.routes.ts
+│   ├── services/
+│   │   └── health.service.ts
+│   ├── utils/
+│   │   └── response.ts
+│   ├── app.ts
+│   └── server.ts
+├── .env.example               # only with a database
+├── .gitignore
 ├── package.json
-├── tsconfig.json
-└── ...
+└── tsconfig.json              # TypeScript only
 ```
+
+- **Fastify** uses the same layout, with `src/plugins/` instead of `middleware/` and `utils/`.
+- **NestJS** uses the Nest layout: `src/main.ts`, `src/app.module.ts`, `src/app.controller.ts` and `nest-cli.json`.
+- **JavaScript** projects use `.js` files and have no `tsconfig.json`.
 
 ## Project Structure
 
 ```text
-backend-cli/
+Backloom/
+├── .github/workflows/     # CI (build + test) and GitHub Releases
 ├── dist/                  # Compiled JavaScript files
+├── scripts/               # Swap README.md / README.npm.md when packing
 ├── src/
-│   ├── config/            # TypeScript interfaces & configuration types
+│   ├── config/            # TypeScript types & configuration
 │   ├── generator/         # Core project generator logic
-│   ├── prompts/           # Inquirer CLI prompt definitions
-│   ├── utils/             # Filesystem, validation, package manager, & error helpers
-│   └── cli.ts             # CLI entrypoint script
-├── templates/             # Project starter templates
-│   └── express/
-│       ├── javascript/
-│       └── typescript/
-├── tests/                 # Unit tests (filesystem, generator, validation)
+│   ├── database/          # PostgreSQL setup
+│   ├── orm/               # Prisma setup
+│   ├── prompts/           # Inquirer prompt definitions
+│   ├── utils/             # Arguments, filesystem, validation, package manager, git & error helpers
+│   └── cli.ts             # CLI entry point
+├── templates/
+│   ├── express/           # javascript/ and typescript/
+│   ├── fastify/           # javascript/ and typescript/
+│   ├── nestjs/            # javascript/ and typescript/
+│   └── addons/            # postgresql/ and prisma/ files, added only when selected
+├── tests/                 # Unit tests + e2e build test
+├── CHANGELOG.md
+├── LICENSE
 ├── package.json
-├── tsconfig.json
 └── README.md
 ```
 
@@ -162,13 +189,13 @@ backend-cli/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/sharyarnaveed/backend-cli.git
+git clone https://github.com/sharyarnaveed/Backloom.git
 ```
 
 ### 2. Enter the project
 
 ```bash
-cd backend-cli
+cd Backloom
 ```
 
 ### 3. Install dependencies
@@ -309,13 +336,13 @@ Goal: make the existing CLI reliable, pleasant to use, and properly packaged.
 
 #### README
 
-- [ ] Rename title "Create Backend CLI" → **Backloom** and replace `create-backend` references
-- [ ] Update repo URLs (`backend-cli`) if the repository was renamed
-- [ ] Update "What's New" / "Planned Features" (Fastify, NestJS, PostgreSQL, Prisma are already supported)
-- [ ] "Supported options" table and full flag examples
-- [ ] Show the real generated folder structure
-- [ ] "Requirements" section (Node.js version)
-- [ ] Remove the leftover "If you want, the release notes can be expanded…" sentence
+- [x] Rename title "Create Backend CLI" → **Backloom** and replace `create-backend` references
+- [x] Update repo URLs (`backend-cli`) if the repository was renamed
+- [x] Update "What's New" / "Planned Features" (Fastify, NestJS, PostgreSQL, Prisma are already supported)
+- [x] "Supported options" table and full flag examples
+- [x] Show the real generated folder structure
+- [x] "Requirements" section (Node.js version)
+- [x] Remove the leftover "If you want, the release notes can be expanded…" sentence
 
 > 🚀 **Release checkpoint: v0.3.0.** Publish when every item in this version is checked.
 
