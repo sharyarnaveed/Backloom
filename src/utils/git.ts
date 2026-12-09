@@ -28,11 +28,14 @@ export async function initGitRepository(projectPath: string): Promise<boolean> {
 
   const committed =
     (await runGit(["add", "-A"], projectPath)) &&
-    (await runGit(["commit", "-m", "Initial commit from Backloom"], projectPath));
+    (await runGit(
+      ["commit", "-m", "Initial commit from Backloom"],
+      projectPath
+    ));
 
   if (!committed) {
     console.log(
-      'Created a git repository, but the initial commit failed.\n' +
+      "Created a git repository, but the initial commit failed.\n" +
         'Set your identity with "git config --global user.name" and "user.email", then commit manually.'
     );
   }

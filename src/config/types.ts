@@ -1,19 +1,10 @@
-export type Framework =
-  | "express"
-  | "fastify"
-  | "nestjs";
+export type Framework = "express" | "fastify" | "nestjs";
 
-export type Language =
-  | "typescript"
-  | "javascript";
+export type Language = "typescript" | "javascript";
 
-export type Database =
-  | "postgresql"
-  | "none";
+export type Database = "postgresql" | "none";
 
-export type ORM =
-  | "prisma"
-  | "none";
+export type ORM = "prisma" | "none";
 
 export interface ProjectConfig {
   projectName: string;
@@ -22,8 +13,4 @@ export interface ProjectConfig {
   database: Database;
   orm: ORM;
 }
-export type PackageManager =
-  | "npm"
-  | "pnpm"
-  | "yarn"
-  | "bun";
+export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";

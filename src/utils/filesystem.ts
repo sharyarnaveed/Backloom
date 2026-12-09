@@ -1,9 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-export async function directoryExists(
-  directoryPath: string
-): Promise<boolean> {
+export async function directoryExists(directoryPath: string): Promise<boolean> {
   try {
     const stats = await fs.stat(directoryPath);
 
@@ -70,24 +68,14 @@ export async function replaceInDirectory(
     const entryPath = path.join(directoryPath, entry.name);
 
     if (entry.isDirectory()) {
-      await replaceInDirectory(
-        entryPath,
-        search,
-        replacement
-      );
+      await replaceInDirectory(entryPath, search, replacement);
     } else {
-      await replaceInFile(
-        entryPath,
-        search,
-        replacement
-      );
+      await replaceInFile(entryPath, search, replacement);
     }
   }
 }
 
-export async function renameGitignore(
-  projectPath: string
-): Promise<void> {
+export async function renameGitignore(projectPath: string): Promise<void> {
   const source = path.join(projectPath, "gitignore");
   const destination = path.join(projectPath, ".gitignore");
 
@@ -101,9 +89,7 @@ export async function renameGitignore(
   }
 }
 
-export async function removeDirectory(
-  directoryPath: string
-): Promise<void> {
+export async function removeDirectory(directoryPath: string): Promise<void> {
   await fs.rm(directoryPath, {
     recursive: true,
     force: true,

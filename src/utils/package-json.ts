@@ -9,22 +9,15 @@ export async function addDependency(
 ): Promise<void> {
   const packageJsonPath = path.join(projectPath, "package.json");
 
-  const packageJson = JSON.parse(
-    await readFile(packageJsonPath, "utf-8")
-  );
+  const packageJson = JSON.parse(await readFile(packageJsonPath, "utf-8"));
 
-  const dependencyType = dev
-    ? "devDependencies"
-    : "dependencies";
+  const dependencyType = dev ? "devDependencies" : "dependencies";
 
   packageJson[dependencyType] ??= {};
 
   packageJson[dependencyType][dependency] = version;
 
-  await writeFile(
-    packageJsonPath,
-    JSON.stringify(packageJson, null, 2) + "\n"
-  );
+  await writeFile(packageJsonPath, JSON.stringify(packageJson, null, 2) + "\n");
 }
 
 export async function addScript(
@@ -34,16 +27,11 @@ export async function addScript(
 ): Promise<void> {
   const packageJsonPath = path.join(projectPath, "package.json");
 
-  const packageJson = JSON.parse(
-    await readFile(packageJsonPath, "utf-8")
-  );
+  const packageJson = JSON.parse(await readFile(packageJsonPath, "utf-8"));
 
   packageJson.scripts ??= {};
 
   packageJson.scripts[scriptName] = command;
 
-  await writeFile(
-    packageJsonPath,
-    JSON.stringify(packageJson, null, 2) + "\n"
-  );
+  await writeFile(packageJsonPath, JSON.stringify(packageJson, null, 2) + "\n");
 }

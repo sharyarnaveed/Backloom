@@ -20,9 +20,7 @@ export interface GenerateOptions {
   packageManager?: PackageManager;
   git?: boolean;
 }
-async function resolveTemplatePath(
-  config: ProjectConfig
-): Promise<string> {
+async function resolveTemplatePath(config: ProjectConfig): Promise<string> {
   let directory = currentDirectory;
 
   while (true) {
@@ -53,19 +51,14 @@ export async function generateProject(
   config: ProjectConfig,
   options: GenerateOptions = {}
 ): Promise<void> {
-  const projectPath = path.resolve(
-    process.cwd(),
-    config.projectName
-  );
+  const projectPath = path.resolve(process.cwd(), config.projectName);
 
   const templatePath = await resolveTemplatePath(config);
 
   const projectExists = await directoryExists(projectPath);
 
   if (projectExists) {
-    throw new CLIError(
-      `Directory "${config.projectName}" already exists.`
-    );
+    throw new CLIError(`Directory "${config.projectName}" already exists.`);
   }
 
   console.log(`\nCreating project in: ${projectPath}`);
@@ -85,17 +78,10 @@ export async function generateProject(
       config.projectName
     );
 
-    await setupDatabase(
-      config.database,
-      config.language,
-      projectPath
-    );
+    await setupDatabase(config.database, config.language, projectPath);
 
     if (config.orm === "prisma") {
-      await setupPrisma(
-        config.language,
-        projectPath
-      );
+      await setupPrisma(config.language, projectPath);
     }
 
     if (options.skipInstall) {
@@ -106,12 +92,16 @@ export async function generateProject(
       await installpackage(projectPath, packageManager);
     }
   } catch (error) {
-    console.error("\nSomething went wrong. Removing the unfinished project folder...");
+    console.error(
+      "\nSomething went wrong. Removing the unfinished project folder..."
+    );
 
     try {
       await removeDirectory(projectPath);
     } catch {
-      console.error(`Could not remove "${projectPath}". Please delete it manually.`);
+      console.error(
+        `Could not remove "${projectPath}". Please delete it manually.`
+      );
     }
 
     throw error;

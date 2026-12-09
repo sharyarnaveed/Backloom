@@ -32,9 +32,11 @@ export function installpackage(
         );
       })
       .on("close", (code) => {
-        code === 0
-          ? resolve()
-          : reject(new Error(`${packageManager} install failed.`));
+        if (code === 0) {
+          resolve();
+        } else {
+          reject(new Error(`${packageManager} install failed.`));
+        }
       });
   });
 }

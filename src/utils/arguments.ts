@@ -1,4 +1,10 @@
-import type { Database, Framework, Language, ORM, PackageManager } from "../config/types.js";
+import type {
+  Database,
+  Framework,
+  Language,
+  ORM,
+  PackageManager,
+} from "../config/types.js";
 import { CLIError } from "./errors.js";
 
 export interface CLIArguments {
@@ -58,13 +64,8 @@ export function parseArguments(args: string[]): CLIArguments {
         throw new CLIError("Missing value for --language.");
       }
 
-      if (
-        language !== "javascript" &&
-        language !== "typescript"
-      ) {
-        throw new CLIError(
-          "Language must be either javascript or typescript."
-        );
+      if (language !== "javascript" && language !== "typescript") {
+        throw new CLIError("Language must be either javascript or typescript.");
       }
 
       result.language = language;
@@ -78,13 +79,8 @@ export function parseArguments(args: string[]): CLIArguments {
         throw new CLIError("Missing value for --database.");
       }
 
-      if (
-        database !== "postgresql" &&
-        database !== "none"
-      ) {
-        throw new CLIError(
-          "Database must be either postgresql or none."
-        );
+      if (database !== "postgresql" && database !== "none") {
+        throw new CLIError("Database must be either postgresql or none.");
       }
 
       result.database = database;
@@ -99,9 +95,7 @@ export function parseArguments(args: string[]): CLIArguments {
       }
 
       if (orm !== "prisma" && orm !== "none") {
-        throw new CLIError(
-          "ORM must be either prisma or none."
-        );
+        throw new CLIError("ORM must be either prisma or none.");
       }
 
       result.orm = orm;

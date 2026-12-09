@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { validationprojectname } from "../src/utils/valication.js";
+import { validationprojectname } from "../src/utils/validation.js";
 
 test("valid project name", () => {
   assert.strictEqual(validationprojectname("my-api"), true);

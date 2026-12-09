@@ -99,7 +99,6 @@ async function main() {
   console.log(`  ${packageManager} run dev`);
 }
 
-
 main().catch((error) => {
   console.error(`\n${error.message}`);
   process.exit(1);

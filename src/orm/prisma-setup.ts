@@ -1,16 +1,13 @@
 import path from "node:path";
 import { mkdir, writeFile } from "node:fs/promises";
 import type { Language } from "../config/types.js";
-import {
-  addDependency,
-  addScript,
-} from "../utils/package-json.js";
+import { addDependency, addScript } from "../utils/package-json.js";
 
 export async function setupPrisma(
   language: Language,
   projectPath: string
 ): Promise<void> {
-   console.log("Setting up Prisma...");
+  console.log("Setting up Prisma...");
 
   await addDependency(projectPath, "prisma", "^6.16.2", true);
 
@@ -36,8 +33,5 @@ datasource db {
 }
 `;
 
-  await writeFile(
-    path.join(prismaPath, "schema.prisma"),
-    schema
-  );
+  await writeFile(path.join(prismaPath, "schema.prisma"), schema);
 }

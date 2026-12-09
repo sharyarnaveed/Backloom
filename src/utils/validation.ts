@@ -1,5 +1,5 @@
-export function validationprojectname(name:string){
-     const trimmedName = name.trim();
+export function validationprojectname(name: string) {
+  const trimmedName = name.trim();
 
   if (!trimmedName) {
     return "Project name cannot be empty.";

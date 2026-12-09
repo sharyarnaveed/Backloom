@@ -10,6 +10,11 @@
     "dev": "tsx src/cli.ts",
     "build": "tsc && chmod +x dist/src/cli.js",
     "test": "node --import tsx --test",
+    "test:e2e": "node --import tsx --test --test-concurrency=1 tests/e2e/build.e2e.ts",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "prepack": "npm run build && node scripts/use-npm-readme.cjs",
     "postpack": "node scripts/restore-github-readme.cjs"
   },
@@ -24,10 +29,16 @@
     "@inquirer/prompts": "^8.7.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.4.0",
-    "ts-node": "^10.9.2",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "tsx": "^4.23.13",
-    "typescript": "^7.0.2"
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.75.0"
   },
   "files": [
     "dist",

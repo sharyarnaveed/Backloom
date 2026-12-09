@@ -30,7 +30,7 @@ If you want, the release notes can be expanded into a CHANGELOG file or linked t
   - Project name
   - Framework choice (Express, with Fastify and Hono planned)
   - Language choice (TypeScript, JavaScript)
-- **Input Validation**: `src/utils/valication.ts` validating npm package naming conventions (length limits, non-empty, allowed characters, hyphen placement).
+- **Input Validation**: `src/utils/validation.ts` validating npm package naming conventions (length limits, non-empty, allowed characters, hyphen placement).
 - **Filesystem Helpers**: `src/utils/filesystem.ts` implementing directory checks, recursive directory copying, and string replacement across project files (`replaceInDirectory`).
 - **Scaffolding Generator Engine**: `src/generator/project-generator.ts` handling directory verification, template directory copying, and replacement of `{{PROJECT_NAME}}` placeholders.
 - **Automatic Dependency Installation**: `src/utils/packagemanager.ts` utilizing child process spawning to automatically execute `npm install` in the generated project directory.
@@ -189,7 +189,21 @@ npm run dev
 npm test
 ```
 
-### 6. Build the project
+The end-to-end test generates every framework × language × database combination, installs its dependencies and builds it. It is slow (a few minutes) and needs internet, so it runs separately:
+
+```bash
+npm run test:e2e
+```
+
+### 6. Lint and format
+
+```bash
+npm run lint          # check for code problems (ESLint)
+npm run format        # format the code (Prettier)
+npm run format:check  # check formatting without changing files
+```
+
+### 7. Build the project
 
 ```bash
 npm run build
@@ -280,10 +294,10 @@ Goal: make the existing CLI reliable, pleasant to use, and properly packaged.
 
 #### Developer Experience
 
-- [ ] Rename `src/utils/valication.ts` → `validation.ts`
-- [ ] Remove unused `ts-node` dev dependency
-- [ ] ESLint + Prettier for the CLI codebase
-- [ ] End-to-end test that generates every framework × language × database combination and runs `build`
+- [x] Rename `src/utils/valication.ts` → `validation.ts`
+- [x] Remove unused `ts-node` dev dependency
+- [x] ESLint + Prettier for the CLI codebase
+- [x] End-to-end test that generates every framework × language × database combination and runs `build`
 
 #### Release & Repository
 

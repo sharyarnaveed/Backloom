@@ -11,21 +11,13 @@ describe("parseArguments", () => {
   });
 
   it("should parse framework", () => {
-    const result = parseArguments([
-      "my-api",
-      "--framework",
-      "fastify",
-    ]);
+    const result = parseArguments(["my-api", "--framework", "fastify"]);
 
     assert.equal(result.framework, "fastify");
   });
 
   it("should parse language", () => {
-    const result = parseArguments([
-      "my-api",
-      "--language",
-      "javascript",
-    ]);
+    const result = parseArguments(["my-api", "--language", "javascript"]);
 
     assert.equal(result.language, "javascript");
   });
@@ -57,53 +49,35 @@ describe("parseArguments", () => {
 
   it("should reject an invalid framework", () => {
     assert.throws(
-      () => parseArguments([
-        "my-api",
-        "--framework",
-        "nest",
-      ]),
+      () => parseArguments(["my-api", "--framework", "nest"]),
       /Framework must be either express, fastify, or nestjs/
     );
   });
 
   it("should reject an invalid language", () => {
     assert.throws(
-      () => parseArguments([
-        "my-api",
-        "--language",
-        "python",
-      ]),
+      () => parseArguments(["my-api", "--language", "python"]),
       /Language must be either javascript or typescript/
     );
   });
 
   it("should reject an unknown option", () => {
     assert.throws(
-      () => parseArguments([
-        "my-api",
-        "--foo",
-        "bar",
-      ]),
+      () => parseArguments(["my-api", "--foo", "bar"]),
       /Unknown option: --foo/
     );
   });
 
   it("should reject a missing framework value", () => {
     assert.throws(
-      () => parseArguments([
-        "my-api",
-        "--framework",
-      ]),
+      () => parseArguments(["my-api", "--framework"]),
       /Missing value for --framework/
     );
   });
 
   it("should reject a missing language value", () => {
     assert.throws(
-      () => parseArguments([
-        "my-api",
-        "--language",
-      ]),
+      () => parseArguments(["my-api", "--language"]),
       /Missing value for --language/
     );
   });

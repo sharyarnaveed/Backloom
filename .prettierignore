@@ -1,0 +1,6 @@
+dist/
+node_modules/
+templates/
+package-lock.json
+*.tgz
+*.md

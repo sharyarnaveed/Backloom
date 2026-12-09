@@ -7,7 +7,7 @@ import type {
   ORM,
 } from "../config/types.js";
 import { CLIError } from "../utils/errors.js";
-import { validationprojectname } from "../utils/valication.js";
+import { validationprojectname } from "../utils/validation.js";
 
 export async function getProjectConfig(
   initialProjectName?: string,

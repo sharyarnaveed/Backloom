@@ -22,21 +22,11 @@ test("project template is copied and project name is replaced", async () => {
 
   await copyDirectory(templatePath, projectPath);
 
-  await replaceInDirectory(
-    projectPath,
-    "{{PROJECT_NAME}}",
-    "test-api"
-  );
+  await replaceInDirectory(projectPath, "{{PROJECT_NAME}}", "test-api");
 
-  const packageJsonPath = path.join(
-    projectPath,
-    "package.json"
-  );
+  const packageJsonPath = path.join(projectPath, "package.json");
 
-  const packageJson = await fs.readFile(
-    packageJsonPath,
-    "utf8"
-  );
+  const packageJson = await fs.readFile(packageJsonPath, "utf8");
 
   assert.ok(packageJson.includes('"name": "test-api"'));
 
@@ -45,4 +35,3 @@ test("project template is copied and project name is replaced", async () => {
     force: true,
   });
 });
-
