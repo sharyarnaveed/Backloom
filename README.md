@@ -301,11 +301,11 @@ Goal: make the existing CLI reliable, pleasant to use, and properly packaged.
 
 #### Release & Repository
 
-- [ ] Add the missing `LICENSE` file
-- [ ] Remove committed `backloom-0.1.x.tgz` files and add `*.tgz` to `.gitignore`
-- [ ] Add `repository`, `homepage`, `bugs`, `author`, `engines` to `package.json`
-- [ ] GitHub Actions: `npm ci`, `npm run build`, `npm test` on every PR
-- [ ] `CHANGELOG.md` and GitHub Releases
+- [x] Add the missing `LICENSE` file
+- [x] Remove committed `backloom-0.1.x.tgz` files and add `*.tgz` to `.gitignore`
+- [x] Add `repository`, `homepage`, `bugs`, `author`, `engines` to `package.json`
+- [x] GitHub Actions: `npm ci`, `npm run build`, `npm test` on every PR
+- [x] `CHANGELOG.md` and GitHub Releases
 
 #### README
 

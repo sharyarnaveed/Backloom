@@ -1,6 +1,6 @@
 {
   "name": "backloom",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Production-ready backend project generator",
   "type": "module",
   "bin": {
@@ -25,6 +25,18 @@
     "scaffolding"
   ],
   "license": "MIT",
+  "author": "sharyarnaveed (https://github.com/sharyarnaveed)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sharyarnaveed/Backloom.git"
+  },
+  "homepage": "https://github.com/sharyarnaveed/Backloom#readme",
+  "bugs": {
+    "url": "https://github.com/sharyarnaveed/Backloom/issues"
+  },
+  "engines": {
+    "node": ">=20.17.0"
+  },
   "dependencies": {
     "@inquirer/prompts": "^8.7.0"
   },
@@ -43,6 +55,8 @@
   "files": [
     "dist",
     "templates",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
   ]
 }
