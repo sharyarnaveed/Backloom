@@ -146,4 +146,16 @@ describe("parseArguments", () => {
     assert.equal(result.yes, true);
     assert.equal(result.skipInstall, true);
   });
+
+  it("should parse --git", () => {
+    assert.equal(parseArguments(["my-api", "--git"]).git, true);
+  });
+
+  it("should parse --no-git", () => {
+    assert.equal(parseArguments(["my-api", "--no-git"]).git, false);
+  });
+
+  it("should leave git undefined when not given", () => {
+    assert.equal(parseArguments(["my-api"]).git, undefined);
+  });
 });

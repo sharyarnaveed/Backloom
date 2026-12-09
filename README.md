@@ -259,8 +259,8 @@ Goal: make the existing CLI reliable, pleasant to use, and properly packaged.
 - [x] Show all flags and examples in `--help`
 - [x] `--yes` / `-y` to skip prompts and use defaults
 - [x] `--skip-install` / `--no-install` flag
-- [ ] `--package-manager` / `--pm` with auto-detection (npm, pnpm, yarn, bun)
-- [ ] `--git` / `--no-git` to run `git init` and make an initial commit
+- [x] `--package-manager` / `--pm` with auto-detection (npm, pnpm, yarn, bun)
+- [x] `--git` / `--no-git` to run `git init` and make an initial commit
 - [ ] Confirmation step before generating ("Continue?")
 - [ ] Print setup-specific next steps (e.g. `cp .env.example .env`, `npx prisma migrate dev`)
 - [ ] Spinner and coloured output (`ora` / `picocolors`); stop printing the internal template path

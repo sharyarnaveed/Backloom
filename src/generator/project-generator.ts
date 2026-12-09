@@ -13,11 +13,12 @@ import { installpackage } from "../utils/packagemanager.js";
 import { setupDatabase } from "../database/database-setup.js";
 import { setupPrisma } from "../orm/prisma-setup.js";
 import { applyAddons } from "./addons.js";
-
+import { initGitRepository } from "../utils/git.js";
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 export interface GenerateOptions {
   skipInstall?: boolean;
   packageManager?: PackageManager;
+  git?: boolean;
 }
 async function resolveTemplatePath(
   config: ProjectConfig
@@ -67,7 +68,7 @@ export async function generateProject(
     );
   }
 
-    console.log(`\nCreating project in: ${projectPath}`);
+  console.log(`\nCreating project in: ${projectPath}`);
   console.log(`Using template: ${templatePath}`);
 
   try {
@@ -90,7 +91,7 @@ export async function generateProject(
       projectPath
     );
 
-     if (config.orm === "prisma") {
+    if (config.orm === "prisma") {
       await setupPrisma(
         config.language,
         projectPath
@@ -114,5 +115,9 @@ export async function generateProject(
     }
 
     throw error;
+  }
+
+  if (options.git) {
+    await initGitRepository(projectPath);
   }
 }

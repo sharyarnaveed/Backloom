@@ -10,6 +10,7 @@ export interface CLIArguments {
   yes?: boolean;
   skipInstall?: boolean;
   packageManager?: PackageManager;
+  git?: boolean;
 }
 
 export function parseArguments(args: string[]): CLIArguments {
@@ -136,6 +137,16 @@ export function parseArguments(args: string[]): CLIArguments {
       result.skipInstall = true;
       continue;
     }
+    if (arg === "--git") {
+      result.git = true;
+      continue;
+    }
+
+    if (arg === "--no-git") {
+      result.git = false;
+      continue;
+    }
+
     throw new CLIError(`Unknown option: ${flag}`);
   }
 

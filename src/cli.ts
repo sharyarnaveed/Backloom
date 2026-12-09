@@ -25,8 +25,9 @@ Init options:
   --language <name>        typescript | javascript
   --database <name>        postgresql | none
   --orm <name>             prisma | none
-   --package-manager <name> npm | pnpm | yarn | bun (alias: --pm, default: auto-detected)
+  --package-manager <name> npm | pnpm | yarn | bun (alias: --pm, default: auto-detected)
   --skip-install           Skip installing dependencies
+  --git / --no-git         Run git init + initial commit (default: on)
   -y, --yes                Skip prompts and use defaults for anything not given
   Any option you leave out will be asked interactively.
   Options accept both "--flag value" and "--flag=value".
@@ -72,8 +73,8 @@ async function main() {
     args.yes
   );
 
- const packageManager = args.packageManager ?? detectPackageManager();
-
+  const packageManager = args.packageManager ?? detectPackageManager();
+  const useGit = args.git ?? true;
   console.log("\nYour configuration:");
   console.log(`  Project: ${config.projectName}`);
   console.log(`  Framework: ${config.framework}`);
@@ -81,10 +82,13 @@ async function main() {
   console.log(`  Database: ${config.database}`);
   console.log(`  ORM: ${config.orm}`);
   console.log(`  Package manager: ${packageManager}`);
+  console.log(`  Git: ${useGit ? "yes" : "no"}`);
+  console.log(`  Skip install: ${args.skipInstall ? "yes" : "no"}`);
 
   await generateProject(config, {
     skipInstall: args.skipInstall,
     packageManager,
+    git: useGit,
   });
 
   console.log("\nProject created successfully!");
