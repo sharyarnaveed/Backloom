@@ -16,6 +16,13 @@ Create a project and set the name in one command:
 npx backloom init my-api
 ```
 
+Or scaffold into the current (empty) folder, using its name as the project name:
+
+```bash
+mkdir my-api && cd my-api
+npx backloom init .
+```
+
 Or install globally and run directly:
 
 ```bash

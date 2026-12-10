@@ -6,15 +6,20 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-09
+## [0.3.0] - 2026-12-10
 
 ### Added
 
 - `--yes` / `-y` flag to skip prompts and use defaults
+- "Continue?" confirmation before generating (skipped with `--yes`)
+- `backloom init .` to scaffold into the current, empty folder
 - `--skip-install` / `--no-install` flag
 - `--package-manager` / `--pm` flag with auto-detection (npm, pnpm, yarn, bun)
 - Automatic `git init` and initial commit in the generated project (`--no-git` to skip)
 - `--help` now lists every flag with examples
+- Setup-specific next steps printed after generating (e.g. `cp .env.example .env`, `npx prisma migrate dev`)
+- Spinner and coloured output
+- Node.js version check on startup, with a clear message on unsupported versions
 - ESLint + Prettier for the CLI codebase
 - End-to-end test that generates every template combination and runs `build`
 - `LICENSE` file, CI workflow and automated GitHub Releases
@@ -24,6 +29,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Database files are only added when PostgreSQL / Prisma is selected
 - Invalid ORM / database combinations are blocked
 - Template `.gitignore` files are shipped as `gitignore` and renamed after copying
+- Command-line arguments are now parsed with `node:util` `parseArgs`
+- The internal template path is no longer printed
 
 ### Fixed
 

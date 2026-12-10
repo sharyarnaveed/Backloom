@@ -16,6 +16,9 @@ This project is currently under active development. See the [CHANGELOG](CHANGELO
 
 - `--yes` / `-y` to skip prompts and use defaults
 - "Continue?" confirmation before generating (skipped with `--yes`)
+- `backloom init .` scaffolds into the current, empty folder
+- Setup-specific next steps after generating, plus a spinner and coloured output
+- Node.js version check on startup
 - `--skip-install` / `--no-install` to skip installing dependencies
 - `--package-manager` / `--pm` with auto-detection (npm, pnpm, yarn, bun)
 - `--git` / `--no-git`: runs `git init` and makes an initial commit (on by default)
@@ -76,8 +79,10 @@ npm install -g backloom
 ## Usage
 
 ```bash
-backloom init [project-name] [options]
+backloom init [project-name | .] [options]
 ```
+
+Use `.` as the project name to scaffold into the current folder instead of creating a new one. The folder must be empty (a `.git` folder is fine), and its name becomes the project name.
 
 Any option you leave out is asked interactively. Options accept both `--flag value` and `--flag=value`.
 
@@ -106,6 +111,10 @@ npx backloom init
 
 # Give the name, answer the rest
 npx backloom init my-api
+
+# Scaffold into the current (empty) folder
+mkdir my-api && cd my-api
+npx backloom init .
 
 # Express + TypeScript, no prompts
 npx backloom init my-api --framework express --language typescript --yes
@@ -293,7 +302,7 @@ The roadmap is split into versions. Each version has its own checklist, grouped 
 
 ---
 
-### 🚧 v0.3.0 – CLI polish & repository hygiene
+### ✅ v0.3.0 – CLI polish & repository hygiene (released)
 
 Goal: make the existing CLI reliable, pleasant to use, and properly packaged.
 
@@ -308,8 +317,8 @@ Goal: make the existing CLI reliable, pleasant to use, and properly packaged.
 - [x] Print setup-specific next steps (e.g. `cp .env.example .env`, `npx prisma migrate dev`)
 - [x] Spinner and coloured output (`ora` / `picocolors`); stop printing the internal template path
 - [x] Node.js version check on startup
-- [ ] Support `.` to scaffold into the current directory
-- [ ] Use `node:util` `parseArgs` instead of hand-written argument parsing
+- [x] Support `.` to scaffold into the current directory
+- [x] Use `node:util` `parseArgs` instead of hand-written argument parsing
 
 #### Project Generation
 

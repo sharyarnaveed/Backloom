@@ -1,3 +1,5 @@
+import { parseArgs } from "node:util";
+
 import type {
   Database,
   Framework,
@@ -19,130 +21,106 @@ export interface CLIArguments {
   git?: boolean;
 }
 
-export function parseArguments(args: string[]): CLIArguments {
-  const result: CLIArguments = {};
+const FRAMEWORKS = ["express", "fastify", "nestjs"] as const;
+const LANGUAGES = ["typescript", "javascript"] as const;
+const DATABASES = ["postgresql", "none"] as const;
+const ORMS = ["prisma", "none"] as const;
+const PACKAGE_MANAGERS = ["npm", "pnpm", "yarn", "bun"] as const;
 
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
+const OPTIONS = {
+  framework: { type: "string" },
+  language: { type: "string" },
+  database: { type: "string" },
+  orm: { type: "string" },
+  "package-manager": { type: "string" },
+  pm: { type: "string" },
+  yes: { type: "boolean", short: "y" },
+  "skip-install": { type: "boolean" },
+  // Only here so "--no-install" works (allowNegative turns it into install: false).
+  install: { type: "boolean" },
+  git: { type: "boolean" },
+} as const;
 
-    if (!arg.startsWith("-")) {
-      if (!result.projectName) {
-        result.projectName = arg;
-        continue;
-      }
-
-      throw new CLIError(`Unexpected argument: ${arg}`);
-    }
-
-    const [flag, value] = arg.split("=");
-
-    if (flag === "--framework") {
-      const framework = value ?? args[++i];
-
-      if (!framework) {
-        throw new CLIError("Missing value for --framework.");
-      }
-
-      if (
-        framework !== "express" &&
-        framework !== "fastify" &&
-        framework !== "nestjs"
-      ) {
-        throw new CLIError(
-          "Framework must be either express, fastify, or nestjs."
-        );
-      }
-
-      result.framework = framework;
-      continue;
-    }
-
-    if (flag === "--language") {
-      const language = value ?? args[++i];
-
-      if (!language) {
-        throw new CLIError("Missing value for --language.");
-      }
-
-      if (language !== "javascript" && language !== "typescript") {
-        throw new CLIError("Language must be either javascript or typescript.");
-      }
-
-      result.language = language;
-      continue;
-    }
-
-    if (flag === "--database") {
-      const database = value ?? args[++i];
-
-      if (!database) {
-        throw new CLIError("Missing value for --database.");
-      }
-
-      if (database !== "postgresql" && database !== "none") {
-        throw new CLIError("Database must be either postgresql or none.");
-      }
-
-      result.database = database;
-      continue;
-    }
-
-    if (flag === "--orm") {
-      const orm = value ?? args[++i];
-
-      if (!orm) {
-        throw new CLIError("Missing value for --orm.");
-      }
-
-      if (orm !== "prisma" && orm !== "none") {
-        throw new CLIError("ORM must be either prisma or none.");
-      }
-
-      result.orm = orm;
-      continue;
-    }
-    if (flag === "--package-manager" || flag === "--pm") {
-      const packageManager = value ?? args[++i];
-
-      if (!packageManager) {
-        throw new CLIError(`Missing value for ${flag}.`);
-      }
-
-      if (
-        packageManager !== "npm" &&
-        packageManager !== "pnpm" &&
-        packageManager !== "yarn" &&
-        packageManager !== "bun"
-      ) {
-        throw new CLIError(
-          "Package manager must be either npm, pnpm, yarn, or bun."
-        );
-      }
-
-      result.packageManager = packageManager;
-      continue;
-    }
-    if (arg === "--yes" || arg === "-y") {
-      result.yes = true;
-      continue;
-    }
-
-    if (arg === "--skip-install" || arg === "--no-install") {
-      result.skipInstall = true;
-      continue;
-    }
-    if (arg === "--git") {
-      result.git = true;
-      continue;
-    }
-
-    if (arg === "--no-git") {
-      result.git = false;
-      continue;
-    }
-
-    throw new CLIError(`Unknown option: ${flag}`);
+function pickOne<T extends string>(
+  value: string | undefined,
+  allowed: readonly T[],
+  errorMessage: string
+): T | undefined {
+  if (value === undefined) return undefined;
+  if (!(allowed as readonly string[]).includes(value)) {
+    throw new CLIError(errorMessage);
   }
+  return value as T;
+}
+
+// Turn Node's parseArgs errors into our own short, friendly messages.
+function toCLIError(error: unknown): unknown {
+  if (!(error instanceof Error) || !("code" in error)) return error;
+
+  const flag = error.message.match(/'(-{1,2}[\w-]+)/)?.[1];
+
+  if (error.code === "ERR_PARSE_ARGS_UNKNOWN_OPTION") {
+    return new CLIError(`Unknown option: ${flag}`);
+  }
+
+  if (error.code === "ERR_PARSE_ARGS_INVALID_OPTION_VALUE") {
+    if (error.message.includes("does not take an argument")) {
+      return new CLIError(`${flag} does not take a value.`);
+    }
+    return new CLIError(`Missing value for ${flag}.`);
+  }
+
+  return error;
+}
+
+export function parseArguments(args: string[]): CLIArguments {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args,
+      options: OPTIONS,
+      allowPositionals: true,
+      allowNegative: true,
+      strict: true,
+    });
+  } catch (error) {
+    throw toCLIError(error);
+  }
+
+  const { values, positionals } = parsed;
+
+  if (positionals.length > 1) {
+    throw new CLIError(`Unexpected argument: ${positionals[1]}`);
+  }
+
+  const result: CLIArguments = {
+    projectName: positionals[0],
+    framework: pickOne(
+      values.framework,
+      FRAMEWORKS,
+      "Framework must be either express, fastify, or nestjs."
+    ),
+    language: pickOne(
+      values.language,
+      LANGUAGES,
+      "Language must be either javascript or typescript."
+    ),
+    database: pickOne(
+      values.database,
+      DATABASES,
+      "Database must be either postgresql or none."
+    ),
+    orm: pickOne(values.orm, ORMS, "ORM must be either prisma or none."),
+    packageManager: pickOne(
+      values["package-manager"] ?? values.pm,
+      PACKAGE_MANAGERS,
+      "Package manager must be either npm, pnpm, yarn, or bun."
+    ),
+    yes: values.yes,
+    skipInstall:
+      values["skip-install"] || values.install === false ? true : undefined,
+    git: values.git,
+  };
 
   if (result.orm === "prisma" && result.database === "none") {
     throw new CLIError(
