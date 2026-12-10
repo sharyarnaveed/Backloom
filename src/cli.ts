@@ -5,6 +5,8 @@ import { generateProject } from "./generator/project-generator.js";
 import packageJson from "../package.json" with { type: "json" };
 import { parseArguments } from "./utils/arguments.js";
 import { detectPackageManager } from "./utils/packagemanager.js";
+import { confirm } from "@inquirer/prompts";
+
 const command = process.argv[2];
 const cliArgs = process.argv.slice(3);
 
@@ -28,7 +30,7 @@ Init options:
   --package-manager <name> npm | pnpm | yarn | bun (alias: --pm, default: auto-detected)
   --skip-install           Skip installing dependencies
   --git / --no-git         Run git init + initial commit (default: on)
-  -y, --yes                Skip prompts and use defaults for anything not given
+  -y, --yes                Skip prompts and confirmation, use defaults for anything not given
   Any option you leave out will be asked interactively.
   Options accept both "--flag value" and "--flag=value".
 
@@ -84,6 +86,18 @@ async function main() {
   console.log(`  Package manager: ${packageManager}`);
   console.log(`  Git: ${useGit ? "yes" : "no"}`);
   console.log(`  Skip install: ${args.skipInstall ? "yes" : "no"}`);
+
+  if (!args.yes) {
+    const shouldContinue = await confirm({
+      message: "Continue?",
+      default: true,
+    });
+
+    if (!shouldContinue) {
+      console.log("\nCancelled. No files were created.");
+      return;
+    }
+  }
 
   await generateProject(config, {
     skipInstall: args.skipInstall,

@@ -15,6 +15,7 @@ This project is currently under active development. See the [CHANGELOG](CHANGELO
 **v0.3.0**
 
 - `--yes` / `-y` to skip prompts and use defaults
+- "Continue?" confirmation before generating (skipped with `--yes`)
 - `--skip-install` / `--no-install` to skip installing dependencies
 - `--package-manager` / `--pm` with auto-detection (npm, pnpm, yarn, bun)
 - `--git` / `--no-git`: runs `git init` and makes an initial commit (on by default)
@@ -91,7 +92,7 @@ Any option you leave out is asked interactively. Options accept both `--flag val
 | `--package-manager`, `--pm <name>` | `npm`, `pnpm`, `yarn`, `bun`         | auto-detected                 |
 | `--skip-install`, `--no-install`  | –                                     | dependencies are installed    |
 | `--git` / `--no-git`              | –                                     | `--git` (on)                  |
-| `-y`, `--yes`                     | –                                     | off (prompts are shown)       |
+| `-y`, `--yes`                     | –                                     | off (prompts + "Continue?")   |
 | `-h`, `--help`                    | –                                     | –                             |
 | `-v`, `--version`                 | –                                     | –                             |
 
@@ -302,7 +303,7 @@ Goal: make the existing CLI reliable, pleasant to use, and properly packaged.
 - [x] `--skip-install` / `--no-install` flag
 - [x] `--package-manager` / `--pm` with auto-detection (npm, pnpm, yarn, bun)
 - [x] `--git` / `--no-git` to run `git init` and make an initial commit
-- [ ] Confirmation step before generating ("Continue?")
+- [x] Confirmation step before generating ("Continue?")
 - [ ] Print setup-specific next steps (e.g. `cp .env.example .env`, `npx prisma migrate dev`)
 - [ ] Spinner and coloured output (`ora` / `picocolors`); stop printing the internal template path
 - [ ] Node.js version check on startup
