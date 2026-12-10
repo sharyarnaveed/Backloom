@@ -6,7 +6,7 @@ import packageJson from "../package.json" with { type: "json" };
 import { parseArguments } from "./utils/arguments.js";
 import { detectPackageManager } from "./utils/packagemanager.js";
 import { confirm } from "@inquirer/prompts";
-
+import { getNextSteps } from "./utils/next-steps.js";
 const command = process.argv[2];
 const cliArgs = process.argv.slice(3);
 
@@ -104,13 +104,14 @@ async function main() {
     packageManager,
     git: useGit,
   });
-
-  console.log("\nProject created successfully!");
-  console.log(`  cd ${config.projectName}`);
-  if (args.skipInstall) {
-    console.log(`  ${packageManager} install`);
+console.log("\nProject created successfully!");
+  console.log("\nNext steps:");
+  for (const step of getNextSteps(config, {
+    packageManager,
+    skipInstall: args.skipInstall,
+  })) {
+    console.log(`  ${step}`);
   }
-  console.log(`  ${packageManager} run dev`);
 }
 
 main().catch((error) => {

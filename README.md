@@ -304,7 +304,7 @@ Goal: make the existing CLI reliable, pleasant to use, and properly packaged.
 - [x] `--package-manager` / `--pm` with auto-detection (npm, pnpm, yarn, bun)
 - [x] `--git` / `--no-git` to run `git init` and make an initial commit
 - [x] Confirmation step before generating ("Continue?")
-- [ ] Print setup-specific next steps (e.g. `cp .env.example .env`, `npx prisma migrate dev`)
+- [x] Print setup-specific next steps (e.g. `cp .env.example .env`, `npx prisma migrate dev`)
 - [ ] Spinner and coloured output (`ora` / `picocolors`); stop printing the internal template path
 - [ ] Node.js version check on startup
 - [ ] Support `.` to scaffold into the current directory
