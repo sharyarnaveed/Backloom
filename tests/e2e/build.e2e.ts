@@ -35,10 +35,16 @@ const dataOptions: { database: Database; orm: ORM }[] = [
 const TEN_MINUTES = 10 * 60 * 1000;
 
 /** Runs a command and resolves with its output; rejects with the output on failure. */
-function run(command: string, args: string[], cwd: string): Promise<string> {
+function run(
+  command: string,
+  args: string[],
+  cwd: string,
+  env: NodeJS.ProcessEnv = process.env
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd,
+      env,
       shell: process.platform === "win32",
     });
     let output = "";
@@ -132,4 +138,79 @@ describe("generated projects build", () => {
       }
     }
   }
+});
+
+describe('"backloom init ." scaffolds into the current folder', () => {
+  let workspace: string;
+
+  before(async () => {
+    workspace = await fs.mkdtemp(path.join(os.tmpdir(), "backloom-e2e-dot-"));
+  });
+
+  after(async () => {
+    await fs.rm(workspace, { recursive: true, force: true });
+  });
+
+  it(
+    "runs the real CLI, installs, commits and builds",
+    { timeout: TEN_MINUTES },
+    async () => {
+      // The folder name becomes the project name, so it must be a valid one
+      const projectPath = path.join(workspace, "dot-api");
+      await fs.mkdir(projectPath);
+
+      const cliEntry = path.resolve(import.meta.dirname, "../../src/index.ts");
+      // A fixed identity so the initial commit works on machines and CI without git config
+      const env = {
+        ...process.env,
+        GIT_AUTHOR_NAME: "Backloom E2E",
+        GIT_AUTHOR_EMAIL: "e2e@example.com",
+        GIT_COMMITTER_NAME: "Backloom E2E",
+        GIT_COMMITTER_EMAIL: "e2e@example.com",
+        // Plain output, so the "no cd step" check below can't be fooled by color codes
+        NO_COLOR: "1",
+      };
+
+      const output = await run(
+        "node",
+        [
+          "--import",
+          import.meta.resolve("tsx"),
+          cliEntry,
+          "init",
+          ".",
+          "--yes",
+          "--framework=fastify",
+          "--language=typescript",
+          "--database=postgresql",
+          "--orm=prisma",
+          "--package-manager=npm",
+        ],
+        projectPath,
+        env
+      );
+
+      // Files land in the folder itself, not in a subfolder
+      const entries = await fs.readdir(projectPath);
+      assert.ok(
+        entries.includes("package.json"),
+        "expected package.json in the folder"
+      );
+      assert.ok(!entries.includes("dot-api"), "should not create a subfolder");
+
+      const packageJson = JSON.parse(
+        await fs.readFile(path.join(projectPath, "package.json"), "utf8")
+      );
+      assert.equal(packageJson.name, "dot-api");
+
+      // Next steps should not tell the user to cd anywhere
+      assert.ok(!/^\s*cd /m.test(output), `unexpected cd step in:\n${output}`);
+
+      // Git was initialised in the folder with the initial commit
+      const log = await run("git", ["log", "--oneline"], projectPath, env);
+      assert.match(log, /Initial commit from Backloom/);
+
+      await run("npm", ["run", "build"], projectPath);
+    }
+  );
 });

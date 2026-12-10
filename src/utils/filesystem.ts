@@ -95,3 +95,25 @@ export async function removeDirectory(directoryPath: string): Promise<void> {
     force: true,
   });
 }
+
+export async function listDirectory(directoryPath: string): Promise<string[]> {
+  return fs.readdir(directoryPath);
+}
+
+// Deletes everything inside directoryPath except the names in `keep`.
+// Used to undo a failed scaffold into the current folder without deleting the folder itself.
+export async function removeEntriesExcept(
+  directoryPath: string,
+  keep: string[]
+): Promise<void> {
+  const entries = await fs.readdir(directoryPath);
+
+  for (const entry of entries) {
+    if (!keep.includes(entry)) {
+      await fs.rm(path.join(directoryPath, entry), {
+        recursive: true,
+        force: true,
+      });
+    }
+  }
+}

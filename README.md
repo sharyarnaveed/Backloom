@@ -172,7 +172,8 @@ Backloom/
 │   ├── orm/               # Prisma setup
 │   ├── prompts/           # Inquirer prompt definitions
 │   ├── utils/             # Arguments, filesystem, validation, package manager, git & error helpers
-│   └── cli.ts             # CLI entry point
+│   ├── cli.ts             # Command handling (help, version, init)
+│   └── index.ts           # CLI entry point (Node.js version check, then loads cli.ts)
 ├── templates/
 │   ├── express/           # javascript/ and typescript/
 │   ├── fastify/           # javascript/ and typescript/
@@ -305,8 +306,8 @@ Goal: make the existing CLI reliable, pleasant to use, and properly packaged.
 - [x] `--git` / `--no-git` to run `git init` and make an initial commit
 - [x] Confirmation step before generating ("Continue?")
 - [x] Print setup-specific next steps (e.g. `cp .env.example .env`, `npx prisma migrate dev`)
-- [ ] Spinner and coloured output (`ora` / `picocolors`); stop printing the internal template path
-- [ ] Node.js version check on startup
+- [x] Spinner and coloured output (`ora` / `picocolors`); stop printing the internal template path
+- [x] Node.js version check on startup
 - [ ] Support `.` to scaffold into the current directory
 - [ ] Use `node:util` `parseArgs` instead of hand-written argument parsing
 

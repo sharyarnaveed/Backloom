@@ -20,6 +20,16 @@ describe("getNextSteps", () => {
     ]);
   });
 
+  it("should not cd when scaffolding into the current folder", () => {
+    assert.deepEqual(
+      getNextSteps(
+        { ...base, useCurrentDirectory: true },
+        { packageManager: "npm" }
+      ),
+      ["npm run dev"]
+    );
+  });
+
   it("should add install when install was skipped", () => {
     const steps = getNextSteps(base, {
       packageManager: "pnpm",

@@ -13,8 +13,6 @@ export async function setupDatabase(
   }
 
   if (database === "postgresql") {
-    console.log("Setting up PostgreSQL...");
-
     const envExample = `DATABASE_URL=postgresql://username:password@localhost:5432/database
 `;
 

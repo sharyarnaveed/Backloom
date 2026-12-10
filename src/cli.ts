@@ -1,5 +1,3 @@
-#!/usr/bin/env node
-
 import { getProjectConfig } from "./prompts/project-prompts.js";
 import { generateProject } from "./generator/project-generator.js";
 import packageJson from "../package.json" with { type: "json" };
@@ -7,6 +5,7 @@ import { parseArguments } from "./utils/arguments.js";
 import { detectPackageManager } from "./utils/packagemanager.js";
 import { confirm } from "@inquirer/prompts";
 import { getNextSteps } from "./utils/next-steps.js";
+import pc from "picocolors";
 const command = process.argv[2];
 const cliArgs = process.argv.slice(3);
 
@@ -16,7 +15,7 @@ Backloom v${packageJson.version}
 Production-ready backend project generator
 
 Usage:
-  backloom init [project-name] [options]
+  backloom init [project-name | .] [options]
   backloom [global options]
 
 Commands:
@@ -41,6 +40,7 @@ Global options:
 Examples:
   backloom init
   backloom init my-api
+  backloom init .              (scaffold into the current, empty folder)
   backloom init my-api --framework express --language typescript
   backloom init my-api --framework=fastify --database=postgresql --orm=prisma
 `;
@@ -63,7 +63,9 @@ async function main() {
     process.exit(1);
   }
 
-  console.log("Backloom\n");
+  console.log(
+    pc.bold(pc.cyan("Backloom")) + pc.dim(` v${packageJson.version}`) + "\n"
+  );
 
   const args = parseArguments(cliArgs);
   const config = await getProjectConfig(
@@ -77,15 +79,19 @@ async function main() {
 
   const packageManager = args.packageManager ?? detectPackageManager();
   const useGit = args.git ?? true;
-  console.log("\nYour configuration:");
-  console.log(`  Project: ${config.projectName}`);
-  console.log(`  Framework: ${config.framework}`);
-  console.log(`  Language: ${config.language}`);
-  console.log(`  Database: ${config.database}`);
-  console.log(`  ORM: ${config.orm}`);
-  console.log(`  Package manager: ${packageManager}`);
-  console.log(`  Git: ${useGit ? "yes" : "no"}`);
-  console.log(`  Skip install: ${args.skipInstall ? "yes" : "no"}`);
+  console.log(`\n${pc.bold("Your configuration:")}`);
+  console.log(
+    `  Project:         ${pc.cyan(config.projectName)}${
+      config.useCurrentDirectory ? pc.dim(" (current folder)") : ""
+    }`
+  );
+  console.log(`  Framework:       ${pc.cyan(config.framework)}`);
+  console.log(`  Language:        ${pc.cyan(config.language)}`);
+  console.log(`  Database:        ${pc.cyan(config.database)}`);
+  console.log(`  ORM:             ${pc.cyan(config.orm)}`);
+  console.log(`  Package manager: ${pc.cyan(packageManager)}`);
+  console.log(`  Git:             ${pc.cyan(useGit ? "yes" : "no")}`);
+  console.log(`  Skip install:    ${pc.cyan(args.skipInstall ? "yes" : "no")}`);
 
   if (!args.yes) {
     const shouldContinue = await confirm({
@@ -94,7 +100,7 @@ async function main() {
     });
 
     if (!shouldContinue) {
-      console.log("\nCancelled. No files were created.");
+      console.log(pc.yellow("\nCancelled. No files were created."));
       return;
     }
   }
@@ -104,17 +110,17 @@ async function main() {
     packageManager,
     git: useGit,
   });
-console.log("\nProject created successfully!");
-  console.log("\nNext steps:");
+  console.log(pc.green(pc.bold("\nProject created successfully!")));
+  console.log(`\n${pc.bold("Next steps:")}`);
   for (const step of getNextSteps(config, {
     packageManager,
     skipInstall: args.skipInstall,
   })) {
-    console.log(`  ${step}`);
+    console.log(`  ${step.startsWith("#") ? pc.dim(step) : pc.cyan(step)}`);
   }
 }
 
 main().catch((error) => {
-  console.error(`\n${error.message}`);
+  console.error(pc.red(`\n${error.message}`));
   process.exit(1);
 });

@@ -8,7 +8,7 @@ import type {
 } from "../config/types.js";
 import { CLIError } from "../utils/errors.js";
 import { validationprojectname } from "../utils/validation.js";
-
+import path from "node:path";
 export async function getProjectConfig(
   initialProjectName?: string,
   initialFramework?: Framework,
@@ -17,19 +17,30 @@ export async function getProjectConfig(
   initialORM?: ORM,
   skipPrompts = false
 ): Promise<ProjectConfig> {
-  const projectName =
+  const rawName =
     initialProjectName ??
     (skipPrompts
       ? "my-backend"
       : await input({
-          message: "What is the name of your project?",
-          validate: validationprojectname,
+          message:
+            'What is the name of your project? (use "." for the current folder)',
+          validate: (value) =>
+            value.trim() === "." || validationprojectname(value),
         }));
+
+  const useCurrentDirectory = rawName.trim() === ".";
+  const projectName = useCurrentDirectory
+    ? path.basename(process.cwd())
+    : rawName;
 
   const validationResult = validationprojectname(projectName);
 
   if (validationResult !== true) {
-    throw new CLIError(validationResult);
+    throw new CLIError(
+      useCurrentDirectory
+        ? `The current folder name "${projectName}" can't be used as a project name. ${validationResult}`
+        : validationResult
+    );
   }
 
   const framework =
@@ -92,5 +103,12 @@ export async function getProjectConfig(
     });
   }
 
-  return { projectName, framework, language, database, orm };
+  return {
+    projectName,
+    useCurrentDirectory,
+    framework,
+    language,
+    database,
+    orm,
+  };
 }

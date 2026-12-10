@@ -4,11 +4,11 @@
   "description": "Production-ready backend project generator",
   "type": "module",
   "bin": {
-    "backloom": "dist/src/cli.js"
+    "backloom": "dist/src/index.js"
   },
   "scripts": {
-    "dev": "tsx src/cli.ts",
-    "build": "tsc && chmod +x dist/src/cli.js",
+    "dev": "tsx src/index.ts",
+    "build": "tsc && chmod +x dist/src/index.js",
     "test": "node --import tsx --test",
     "test:e2e": "node --import tsx --test --test-concurrency=1 tests/e2e/build.e2e.ts",
     "lint": "eslint .",
@@ -38,7 +38,9 @@
     "node": ">=20.17.0"
   },
   "dependencies": {
-    "@inquirer/prompts": "^8.7.0"
+    "@inquirer/prompts": "^8.7.0",
+    "ora": "^9.4.1",
+    "picocolors": "^1.1.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

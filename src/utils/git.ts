@@ -1,5 +1,10 @@
 import { spawn } from "node:child_process";
 
+export interface GitResult {
+  initialized: boolean;
+  warning?: string;
+}
+
 function runGit(args: string[], cwd: string): Promise<boolean> {
   return new Promise((resolve) => {
     spawn("git", args, { cwd, stdio: "ignore" })
@@ -8,22 +13,25 @@ function runGit(args: string[], cwd: string): Promise<boolean> {
   });
 }
 
-export async function initGitRepository(projectPath: string): Promise<boolean> {
+export async function initGitRepository(
+  projectPath: string
+): Promise<GitResult> {
   if (!(await runGit(["--version"], projectPath))) {
-    console.log("\nGit is not installed. Skipping git init.");
-    return false;
+    return {
+      initialized: false,
+      warning: "Git is not installed. Skipped git init.",
+    };
   }
 
   if (await runGit(["rev-parse", "--is-inside-work-tree"], projectPath)) {
-    console.log("\nAlready inside a git repository. Skipping git init.");
-    return false;
+    return {
+      initialized: false,
+      warning: "Already inside a git repository. Skipped git init.",
+    };
   }
 
-  console.log("\nInitializing git repository...");
-
   if (!(await runGit(["init"], projectPath))) {
-    console.log("Could not run git init. Skipping.");
-    return false;
+    return { initialized: false, warning: "Could not run git init. Skipped." };
   }
 
   const committed =
@@ -34,11 +42,13 @@ export async function initGitRepository(projectPath: string): Promise<boolean> {
     ));
 
   if (!committed) {
-    console.log(
-      "Created a git repository, but the initial commit failed.\n" +
-        'Set your identity with "git config --global user.name" and "user.email", then commit manually.'
-    );
+    return {
+      initialized: true,
+      warning:
+        "Created a git repository, but the initial commit failed.\n" +
+        '  Set your identity with "git config --global user.name" and "user.email", then commit manually.',
+    };
   }
 
-  return true;
+  return { initialized: true };
 }

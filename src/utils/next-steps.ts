@@ -18,7 +18,9 @@ export function getNextSteps(
   options: NextStepsOptions
 ): string[] {
   const { packageManager, skipInstall } = options;
-  const steps: string[] = [`cd ${config.projectName}`];
+  const steps: string[] = config.useCurrentDirectory
+    ? []
+    : [`cd ${config.projectName}`];
 
   if (skipInstall) {
     steps.push(`${packageManager} install`);
